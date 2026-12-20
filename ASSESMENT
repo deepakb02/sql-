@@ -1,0 +1,533 @@
+CREATE TABLE Customers
+(
+    Customer_ID INT PRIMARY KEY,
+    Customer_Name VARCHAR(100),
+    Email VARCHAR(100),
+    City VARCHAR(50),
+    Registration_Date DATE
+);
+INSERT INTO Customers VALUES
+(1,'Arjun Kumar','arjun@gmail.com','Mumbai','2025-01-15'),
+(2,'Sneha Patil','sneha@gmail.com','Pune','2025-02-20'),
+(3,'Karan Sharma','karan@gmail.com','Delhi','2025-04-12'),
+(4,'Meera Joshi','meera@gmail.com','Mumbai','2025-05-23'),
+(5,'Rohan Verma','rohan@gmail.com','Bangalore','2025-06-28'),
+(6,'Jatin Arora','jatin@gmail.com','Delhi','2025-07-05'),
+(7,'Ananya Gupta','ananya@gmail.com','Chennai','2025-08-14'),
+(8,'Rahul Narayan','rahul@gmail.com','Hyderabad','2025-09-22'),
+(9,'Varun Agarwal','varun@gmail.com','Mumbai','2025-10-10'),
+(10,'Sarika Nair','sarika@gmail.com','Kolkata','2025-12-01');
+
+CREATE TABLE Products
+(
+    Product_ID INT PRIMARY KEY,
+    Product_Name VARCHAR(100),
+    Category VARCHAR(50),
+    Price DECIMAL(10,2),
+    Stock INT
+);
+INSERT INTO Products VALUES
+(101,'Laptop','Electronics',75000,12),
+(102,'Smartphone','Electronics',45000,25),
+(103,'Tablet','Electronics',28000,18),
+(104,'Office Chair','Furniture',7000,40),
+(105,'Printer','Office',12000,6),
+(106,'Dining Table','Furniture',18000,8),
+(107,'Watch','Fashion',6000,50),
+(108,'Backpack','Accessories',2500,70),
+(109,'Water Bottle','Home',1200,100),
+(110,'Air Conditioner','Appliances',55000,5),
+(111,'Camera','Electronics',42000,15),
+(112,'Mixer Grinder','Appliances',3500,0);
+
+CREATE TABLE Orders
+(
+    Order_ID INT PRIMARY KEY,
+    Customer_ID INT,
+    Order_Date DATE,
+    Status VARCHAR(30)
+);
+INSERT INTO Orders VALUES
+(1001,1,'2025-07-01','Delivered'),
+(1002,2,'2025-07-05','Shipped'),
+(1003,3,'2025-07-10','Pending'),
+(1004,4,'2025-07-18','Cancelled'),
+(1005,5,'2025-07-23','Delivered'),
+(1006,6,'2025-07-28','Shipped'),
+(1007,7,'2025-08-02','Delivered'),
+(1008,8,'2025-08-15','Pending'),
+(1009,9,'2025-09-05','Cancelled'),
+(1010,10,'2025-09-20','Delivered'),
+(1011,1,'2025-10-08','Shipped'),
+(1012,2,'2025-10-25','Delivered'),
+(1013,3,'2025-11-12','Pending'),
+(1014,4,'2025-11-28','Cancelled'),
+(1015,5,'2025-12-15','Delivered');
+
+CREATE TABLE Order_Details
+(
+    Detail_ID INT PRIMARY KEY,
+    Order_ID INT,
+    Product_ID INT,
+    Quantity INT,
+    Unit_Price DECIMAL(10,2)
+);
+INSERT INTO Order_Details VALUES
+(1,1001,101,1,75000),
+(2,1001,108,2,2500),
+
+(3,1002,102,1,45000),
+
+(4,1003,105,2,12000),
+
+(5,1004,104,3,7000),
+
+(6,1005,110,1,55000),
+
+(7,1006,103,2,28000),
+
+(8,1007,111,1,42000),
+
+(9,1008,107,4,6000),
+
+(10,1009,109,5,1200),
+
+(11,1010,106,1,18000),
+
+(12,1011,101,1,75000),
+
+(13,1012,102,2,45000),
+
+(14,1013,112,3,3500),
+
+(15,1014,108,2,2500),
+
+(16,1015,111,1,42000);
+
+-- Display all customer names along with their registration dates in DD-MM-YYYY format.
+SELECT Customer_Name,
+       DATE_FORMAT(Registration_Date, '%d-%m-%Y') AS Registration_Date
+FROM Customers;
+-- 2.	Extract the registration year, month number and month name for every customer.
+SELECT Customer_Name,
+EXTRACT(YEAR FROM Registration_Date) AS Year_ ,
+EXTRACT(MONTH FROM Registration_Date)AS Month_,
+MONTHNAME(Registration_Date) AS Date_
+FROM Customers;
+-- 3.Display each order ID, order date and the weekday on which the order was placed
+SELECT Order_ID,Order_Date,
+DAYNAME(Order_Date) AS weekday_name
+FROM Orders;
+
+-- 4Identify customers who registered during the second quarter of 2025.
+SELECT Customer_Name,
+QUARTER(Registration_Date) AS Quarter_num
+FROM Customers
+WHERE Quarter(Registration_Date)=2
+AND YEAR(Registration_Date)=2025;
+-- 5Find all orders placed during the third quarter of 2025.
+SELECT Order_ID,
+QUARTER(Order_Date) FROM Orders
+WHERE
+QUARTER(Order_Date)=3
+AND YEAR(Order_Date)=2025;
+-- 6Calculate the expected delivery date for every order, assuming delivery takes 7 days.
+SELECT Order_ID,Order_Date,
+DATE_ADD(Order_Date,INTERVAL 7 DAY)AS Expected_Delivery
+FROM Orders;
+-- 7Calculate the number of days each customer has been registered as of today.
+SELECT Customer_Name,Registration_Date,
+DATEDIFF(CURDATE(),Registration_Date)AS Days_of_Reg
+FROM Customers;
+
+-- 8.	Calculate the number of complete months each customer has been registered.
+SELECT Customer_Name, Registration_Date,
+TIMESTAMPDIFF(MONTH,Registration_Date,CURDATE()) AS Months_Registered
+FROM Customers;
+-- 9.	Display the last date of the month in which each order was placed.
+SELECT Order_ID,Order_Date,
+LAST_DAY(Order_Date) AS Last_Day_in_Month
+FROM Orders;
+
+-- 10Find the total number of orders placed in each month.
+SELECT YEAR(Order_Date)AS Order_Year,MONTH(Order_Date) AS Order_Month,COUNT(*)
+FROM Orders
+GROUP BY YEAR(Order_Date),MONTH(Order_Date)
+ORDER BY Order_Year,Order_Month;
+
+-- 11Generate a monthly order report showing year, month name and total orders, sorted chronologically.
+SELECT YEAR(Order_Date) AS Order_Year,
+MONTHNAME(Order_Date) AS Order_Month,
+COUNT(*) FROM Orders
+GROUP BY  YEAR(Order_Date),MONTH(Order_Date),MONTHNAME(Order_Date)
+ORDER BY YEAR(Order_Date),MONTH(Order_Date);
+-- 12Identify orders placed during the last 10 days of July 2025.
+SELECT Order_ID,Order_Date FROM Orders
+WHERE Order_Date BETWEEN '2025-07-22' AND '2025-07-31';
+
+-- 13Display customer registration dates in the format Month DD, YYYY.
+SELECT Customer_Name,
+DATE_FORMAT(Registration_Date,'%M-%D-%Y')AS Formatted_Date FROM Customers;
+
+-- 14Calculate the number of days between 1 July 2025 and each order date.
+SELECT Order_ID ,Order_Date,
+DATEDIFF(Order_Date,'2025-07-01') AS Days_From_1july FROM Orders;
+
+-- 15Find customers who registered more than 100 days before the current date.
+SELECT Customer_Name,Registration_Date,
+DATEDIFF(CURDATE(),Registration_Date) AS Bdate FROM Customers
+WHERE DATEDIFF(CURDATE(),Registration_Date)>100
+ORDER BY Bdate;
+
+-- 16.	Display each order along with its quarter number and quarter name.
+SELECT Order_ID,Order_Date,
+QUARTER(Order_Date) AS Quarter_num,
+CASE QUARTER(Order_Date)
+	WHEN 1 THEN 'FIRST'
+	WHEN 2 THEN 'SECOND'
+	WHEN 3 THEN 'THIRD'
+	ELSE 'FOURTH'
+END AS Quarter_Name
+FROM Orders;
+-- 17.Find the number of customers registered in each month.
+SELECT MONTHNAME(Registration_Date) AS Month_Name,
+       COUNT(*) AS Customer_Count
+FROM Customers
+GROUP BY MONTHNAME(Registration_Date),
+         MONTH(Registration_Date)
+ORDER BY MONTH(Registration_Date);
+
+-- 18Display the first and last date of the month for every order.
+SELECT Order_ID,
+       Order_Date,
+       DATE_FORMAT(Order_Date, '%Y-%m-01') AS First_Day_Of_Month,
+       LAST_DAY(Order_Date) AS Last_Day_Of_Month
+FROM Orders;
+-- 19 Convert the date string '25-12-2025' into a valid MySQL date.
+SELECT STR_TO_DATE('25-12-2025','%d-%m-%Y');
+
+-- 20.Calculate the expected delivery date and the number of days between the order date and expected delivery date, assuming delivery takes 10 days
+
+SELECT Order_ID,Order_Date,
+DATE_ADD(Order_Date,INTERVAL 10 DAY) AS Expected_Delivery_Date,
+DATEDIFF(DATE_ADD(Order_Date,INTERVAL 10 DAY),Order_Date) AS Date_Diff
+FROM Orders;
+
+-- 21Classify products into Premium, Expensive, Moderate and Budget categories based on their prices.
+SELECT Product_Name,Price,
+CASE
+WHEN Price > 50000 THEN 'Premium'
+WHEN Price < 50000 AND Price >35000 THEN 'Expensive'
+ELSE 'Moderate'
+END AS Category
+FROM Products;
+-- 22Classify products based on stock quantity as Out of Stock, Low Stock, Medium Stock and High Stock.
+SELECT Product_Name,
+       Stock,
+       CASE
+           WHEN Stock > 75 THEN 'High-Stock'
+           WHEN Stock > 50 THEN 'Medium-Stock'
+           WHEN Stock > 0 THEN 'Low-Stock'
+           ELSE 'Out-Of-Stock'
+       END AS Stock_Category
+FROM Products;
+-- 23 Display each order's original status along with a business-friendly status description.
+
+SELECT Order_ID,Status,
+CASE
+WHEN Status='Pending' THEN 'Your order is in Transit'
+WHEN Status='Shipped' THEN 'Woahh Your Order already Shipped'
+WHEN Status='Delivered' THEN 'Delivered Sucessfully'
+ELSE 'Sorry Order status Not Found'
+END AS Order_status_Message
+FROM Orders;
+
+-- 24 Classify customers into Western, Northern, Southern and Other regions based on their city.
+SELECT Customer_Name,
+       City,
+       CASE
+           WHEN City IN ('Mumbai', 'Pune', 'Ahmedabad') THEN 'Western'
+           WHEN City IN ('Delhi', 'Chandigarh', 'Jaipur') THEN 'Northern'
+           WHEN City IN ('Chennai', 'Bangalore', 'Hyderabad') THEN 'Southern'
+           ELSE 'Other'
+       END AS Region
+FROM Customers;
+
+-- 25Classify products as High Value or Regular Value based on whether their price exceeds ₹20,000.
+SELECT Product_Name,
+       Price,
+       CASE
+           WHEN Price > 20000 THEN 'High Value'
+           ELSE 'Regular Value'
+       END AS Product_Category
+FROM Products;
+
+-- 26Classify customers as Existing Customers, New Customers or Recent Customers based on their registration year
+SELECT Customer_Name,
+       Registration_Date,
+       CASE
+           WHEN MONTH(Registration_Date) IN (11,12,1) THEN 'New Customer'
+           WHEN MONTH(Registration_Date) IN (8,9,10) THEN 'Recent Customer'
+           ELSE 'Existing Customer'
+       END AS Cus_Class
+FROM Customers;
+
+-- 27Classify orders as Recent, Medium Age or Old based on the number of days since the order date.
+SELECT Order_ID,
+       Order_Date,
+       DATEDIFF(CURDATE(), Order_Date) AS Days_Old,
+       CASE
+           WHEN DATEDIFF(CURDATE(), Order_Date) <= 30 THEN 'Recent'
+           WHEN DATEDIFF(CURDATE(), Order_Date) <= 90 THEN 'Medium Age'
+           ELSE 'Old'
+       END AS Order_Category
+FROM Orders;
+-- 28 Calculate the number of Delivered, Shipped, Pending and Cancelled orders using conditional aggregation.
+SELECT
+    COUNT(CASE WHEN Status = 'Delivered' THEN 1 END) AS Delivered_Orders,
+    COUNT(CASE WHEN Status = 'Shipped' THEN 1 END) AS Shipped_Orders,
+    COUNT(CASE WHEN Status = 'Pending' THEN 1 END) AS Pending_Orders,
+    COUNT(CASE WHEN Status = 'Cancelled' THEN 1 END) AS Cancelled_Orders
+FROM Orders;
+-- 29Calculate the number of products in each price category using CASE and GROUP BY.
+SELECT
+    CASE
+        WHEN Price > 50000 THEN 'Premium'
+        WHEN Price > 35000 THEN 'Expensive'
+        WHEN Price > 10000 THEN 'Moderate'
+        ELSE 'Budget'
+    END AS Price_Category,
+    COUNT(*) AS Product_Count
+FROM Products
+GROUP BY
+    CASE
+        WHEN Price > 50000 THEN 'Premium'
+        WHEN Price > 35000 THEN 'Expensive'
+        WHEN Price > 10000 THEN 'Moderate'
+        ELSE 'Budget'
+    END;
+-- 30
+SELECT
+    CASE
+        WHEN Stock > 75 THEN 'High-Stock'
+        WHEN Stock > 50 THEN 'Medium-Stock'
+        WHEN Stock > 0 THEN 'Low-Stock'
+        ELSE 'Out-Of-Stock'
+    END AS Stock_Category,
+    SUM(Stock) AS Total_Stock
+FROM Products
+GROUP BY
+    CASE
+        WHEN Stock > 75 THEN 'High-Stock'
+        WHEN Stock > 50 THEN 'Medium-Stock'
+        WHEN Stock > 0 THEN 'Low-Stock'
+        ELSE 'Out-Of-Stock'
+    END;
+    
+ -- 31 Display products with both price category and stock category in the same report.
+ SELECT Product_Name,
+       Price,
+       Stock,
+       CASE
+           WHEN Price > 50000 THEN 'Premium'
+           WHEN Price > 35000 THEN 'Expensive'
+           WHEN Price > 10000 THEN 'Moderate'
+           ELSE 'Budget'
+       END AS Price_Category,
+       CASE
+           WHEN Stock > 75 THEN 'High-Stock'
+           WHEN Stock > 50 THEN 'Medium-Stock'
+           WHEN Stock > 0 THEN 'Low-Stock'
+           ELSE 'Out-Of-Stock'
+       END AS Stock_Category
+FROM Products;
+ -- 32Arrange orders in a custom priority order: Pending, Shipped, Delivered and Cancelled.
+ SELECT Order_ID,
+       Customer_ID,
+       Order_Date,
+       Status
+FROM Orders
+ORDER BY
+    CASE
+        WHEN Status = 'Pending' THEN 1
+        WHEN Status = 'Shipped' THEN 2
+        WHEN Status = 'Delivered' THEN 3
+        WHEN Status = 'Cancelled' THEN 4
+        ELSE 5
+    END;
+    
+-- 33
+SELECT
+    CASE
+        WHEN Price > 20000 THEN 'Premium'
+        ELSE 'Non-Premium'
+    END AS Product_Category,
+    SUM(Price * Stock) AS Total_Inventory_Value
+FROM Products
+GROUP BY
+    CASE
+        WHEN Price > 20000 THEN 'Premium'
+        ELSE 'Non-Premium'
+    END;
+-- 34.	Calculate the number of customers belonging to each geographical region using CASE and GROUP BY
+SELECT
+    CASE
+        WHEN City IN ('Mumbai', 'Pune', 'Ahmedabad') THEN 'Western'
+        WHEN City IN ('Delhi', 'Jaipur', 'Chandigarh') THEN 'Northern'
+        WHEN City IN ('Chennai', 'Bangalore', 'Hyderabad') THEN 'Southern'
+        ELSE 'Other'
+    END AS Region,
+    COUNT(*) AS Customer_Count
+FROM Customers
+GROUP BY
+    CASE
+        WHEN City IN ('Mumbai', 'Pune', 'Ahmedabad') THEN 'Western'
+        WHEN City IN ('Delhi', 'Jaipur', 'Chandigarh') THEN 'Northern'
+        WHEN City IN ('Chennai', 'Bangalore', 'Hyderabad') THEN 'Southern'
+        ELSE 'Other'
+    END;
+-- 35
+SELECT
+    CASE
+        WHEN QUARTER(Registration_Date) = 1 THEN 'Q1'
+        WHEN QUARTER(Registration_Date) = 2 THEN 'Q2'
+        WHEN QUARTER(Registration_Date) = 3 THEN 'Q3'
+        ELSE 'Q4'
+    END AS Quarter,
+    COUNT(*) AS Customer_Count
+FROM Customers
+GROUP BY
+    CASE
+        WHEN QUARTER(Registration_Date) = 1 THEN 'Q1'
+        WHEN QUARTER(Registration_Date) = 2 THEN 'Q2'
+        WHEN QUARTER(Registration_Date) = 3 THEN 'Q3'
+        ELSE 'Q4'
+    END
+ORDER BY Quarter;
+-- 40
+SELECT Product_Name,
+       Price,
+       Stock,
+
+       CASE
+           WHEN Price > 20000 THEN 'Premium'
+           ELSE 'Non-Premium'
+       END AS Price_Category,
+
+       CASE
+           WHEN Stock > 75 THEN 'High-Stock'
+           WHEN Stock > 50 THEN 'Medium-Stock'
+           WHEN Stock > 0 THEN 'Low-Stock'
+           ELSE 'Out-Of-Stock'
+       END AS Stock_Category,
+
+       Price * Stock AS Inventory_Value
+
+FROM Products
+ORDER BY Inventory_Value DESC;
+
+-- 41 Identify customers whose registration date falls within the last six months and classify them based on their registration period.
+SELECT Customer_ID,
+       Customer_Name,
+       Registration_Date,
+       CASE
+           WHEN Registration_Date >= DATE_SUB(CURDATE(), INTERVAL 1 MONTH)
+                THEN 'Last 1 Month'
+           WHEN Registration_Date >= DATE_SUB(CURDATE(), INTERVAL 3 MONTH)
+                THEN 'Last 3 Months'
+           WHEN Registration_Date >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)
+                THEN 'Last 6 Months'
+           ELSE 'Older'
+       END AS Registration_Period
+FROM Customers
+WHERE Registration_Date >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH);
+
+-- 42
+
+SELECT
+    CASE
+        WHEN DAYOFWEEK(Order_Date) IN (1, 7) THEN 'Weekend'
+        ELSE 'Weekday'
+    END AS Order_Day_Type,
+    COUNT(*) AS Order_Count
+FROM Orders
+GROUP BY
+    CASE
+        WHEN DAYOFWEEK(Order_Date) IN (1, 7) THEN 'Weekend'
+        ELSE 'Weekday'
+    END;
+    
+ -- 43
+ 
+ SELECT
+    CASE
+        WHEN Price > 50000 THEN 'Premium'
+        WHEN Price > 35000 THEN 'Expensive'
+        WHEN Price > 10000 THEN 'Moderate'
+        ELSE 'Budget'
+    END AS Price_Category,
+    COUNT(*) AS Total_Products
+FROM Products
+GROUP BY
+    CASE
+        WHEN Price > 50000 THEN 'Premium'
+        WHEN Price > 35000 THEN 'Expensive'
+        WHEN Price > 10000 THEN 'Moderate'
+        ELSE 'Budget'
+    END;
+
+-- 45Create a business report that classifies customers by membership duration and displays the number of customers in each membership category
+SELECT
+    CASE
+        WHEN DATEDIFF(CURDATE(), Registration_Date) <= 180
+            THEN 'New Member'
+        WHEN DATEDIFF(CURDATE(), Registration_Date) <= 365
+            THEN 'Regular Member'
+        ELSE 'Loyal Member'
+    END AS Membership_Category,
+    COUNT(*) AS Customer_Count
+FROM Customers
+GROUP BY
+    CASE
+        WHEN DATEDIFF(CURDATE(), Registration_Date) <= 180
+            THEN 'New Member'
+        WHEN DATEDIFF(CURDATE(), Registration_Date) <= 365
+            THEN 'Regular Member'
+        ELSE 'Loyal Member'
+    END;
+    
+    -- 36 Identify price categories containing more than two products using GROUP BY and HAVING.
+ SELECT
+ CASE
+        WHEN Price > 50000 THEN 'Premium'
+        WHEN Price > 35000 THEN 'Expensive'
+        WHEN Price > 10000 THEN 'Moderate'
+        ELSE 'Budget'
+    END AS Price_Category,
+    COUNT(*) AS Total_Products
+FROM Products
+GROUP BY Price_Category
+HAVING COUNT(*)>2;
+
+-- 37Display the top three products based on inventory value, along with their price category.
+SELECT Product_Name,
+       Price,
+       Stock,
+
+       CASE
+           WHEN Price > 20000 THEN 'Premium'
+           ELSE 'Non-Premium'
+       END AS Price_Category,
+
+       CASE
+           WHEN Stock > 75 THEN 'High-Stock'
+           WHEN Stock > 50 THEN 'Medium-Stock'
+           WHEN Stock > 0 THEN 'Low-Stock'
+           ELSE 'Out-Of-Stock'
+       END AS Stock_Category,
+
+       Price * Stock AS Inventory_Value
+
+FROM Products
+ORDER BY Inventory_Value DESC
+LIMIT 3;
