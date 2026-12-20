@@ -1,0 +1,390 @@
+CREATE TABLE Departments (
+    department_id INT PRIMARY KEY,
+    department_name VARCHAR(50),
+    location VARCHAR(50)
+);
+CREATE TABLE Doctors (
+    doctor_id INT PRIMARY KEY,
+    doctor_name VARCHAR(100),
+    department_id INT,
+    salary DECIMAL(10,2),
+    manager_id INT
+);
+CREATE TABLE Patients (
+    patient_id INT PRIMARY KEY,
+    patient_name VARCHAR(100),
+    gender VARCHAR(10),
+    city VARCHAR(50),
+    age INT
+);
+CREATE TABLE Appointments (
+    appointment_id INT PRIMARY KEY,
+    patient_id INT,
+    doctor_id INT,
+    appointment_date DATE,
+    consultation_fee DECIMAL(10,2),
+    status VARCHAR(20)
+);
+CREATE TABLE Prescriptions (
+    prescription_id INT PRIMARY KEY,
+    appointment_id INT,
+    medicine_name VARCHAR(100),
+    dosage VARCHAR(50),
+    medicine_cost DECIMAL(10,2)
+);
+INSERT INTO Departments VALUES
+(1, 'Cardiology', 'Block A'),
+(2, 'Neurology', 'Block B'),
+(3, 'Orthopedics', 'Block C'),
+(4, 'Dermatology', 'Block D'),
+(5, 'Pediatrics', 'Block E'),
+(6, 'Oncology', 'Block F');
+INSERT INTO Doctors VALUES
+(101, 'Dr. Sharma', 1, 120000, NULL),
+(102, 'Dr. Mehta', 1, 95000, 101),
+(103, 'Dr. Khan', 2, 110000, 101),
+(104, 'Dr. Joshi', 3, 90000, 101),
+(105, 'Dr. Patel', 2, 105000, 103),
+(106, 'Dr. Reddy', 4, 85000, NULL),
+(107, 'Dr. Verma', 5, 80000, 101),
+(108, 'Dr. Kapoor', 3, 92000, 104);
+INSERT INTO Patients VALUES
+(1, 'Aarav', 'Male', 'Mumbai', 35),
+(2, 'Diya', 'Female', 'Pune', 28),
+(3, 'Kabir', 'Male', 'Nashik', 45),
+(4, 'Ananya', 'Female', 'Mumbai', 32),
+(5, 'Vivaan', 'Male', 'Delhi', 12),
+(6, 'Meera', 'Female', 'Pune', 55),
+(7, 'Ishaan', 'Male', 'Nagpur', 40),
+(8, 'Sara', 'Female', 'Mumbai', 25),
+(9, 'Arjun', 'Male', 'Nashik', 60),
+(10, 'Kiara', 'Female', 'Delhi', 18);
+INSERT INTO Appointments VALUES
+(1001, 1, 101, '2026-11-01', 1500, 'Completed'),
+(1002, 2, 102, '2026-11-02', 1200, 'Completed'),
+(1003, 1, 101, '2026-11-05', 1500, 'Completed'),
+(1004, 3, 103, '2026-11-06', 1800, 'Pending'),
+(1005, 4, 104, '2026-11-07', 1000, 'Completed'),
+(1006, 5, 105, '2026-11-08', 1200, 'Cancelled'),
+(1007, 8, 103, '2026-11-09', 1800, 'Completed'),
+(1008, 9, 108, '2026-11-10', 1500, 'Pending'),
+(1009, 2, 102, '2026-11-12', 1200, 'Completed'),
+(1010, 10, 107, '2026-11-15', 900, 'Completed'),
+(1011, 11, 101, '2026-11-16', 1500, 'Completed');
+INSERT INTO Prescriptions VALUES
+(501, 1001, 'Medicine A', '1 tablet daily', 500),
+(502, 1002, 'Medicine B', '2 tablets daily', 300),
+(503, 1003, 'Medicine C', '1 tablet daily', 700),
+(504, 1004, 'Medicine D', 'After meals', 450),
+(505, 1005, 'Medicine E', 'Twice daily', 600),
+(506, 1012, 'Medicine F', 'Once daily', 250),
+(507, 1007, 'Medicine G', '1 tablet daily', 350),
+(508, 1008, 'Medicine H', 'Twice daily', 800),
+(509, 1010, 'Medicine I', 'After meals', 400);
+
+
+-- 1. Find all doctors whose salary is greater than the average salary of all doctors using a subquery.
+SELECT doctor_name,salary FROM Doctors
+WHERE salary>(SELECT AVG(Salary) FROM Doctors);
+
+-- Find the doctor or doctors receiving the highest salary in the hospital without using ORDER BY and LIMIT.
+SELECT doctor_name, salary FROM Doctors
+WHERE salary=
+(SELECT MAX(salary) AS Highest_Sal FROM Doctors);
+
+-- Find doctors whose salary is less than the average salary of doctors working in the Cardiology department.
+SELECT doctor_name,salary FROM Doctors
+WHERE salary<(SELECT AVG(salary)FROM Doctors WHERE department_id=(
+SELECT department_id FROM Departments WHERE department_name ='Cardiology'));
+
+-- Display the names of patients who have booked at least one appointment using a subquery.
+SELECT patient_name FROM Patients 
+WHERE patient_id IN(SELECT patient_id FROM Appointments);
+
+-- Find patients who have never booked an appointment using NOT EXISTS.
+SELECT P.patient_name FROM Patients P
+WHERE NOT EXISTS (SELECT 1 FROM Appointments A
+                          WHERE A.patient_id=P.patient_id);
+                          
+-- Find doctors who do not have any appointments
+SELECT doctor_name FROM Doctors 
+WHERE doctor_id NOT IN (SELECT doctor_id FROM Appointments);
+
+-- . Find all doctors who belong to departments located in Mumbai using a subquery.
+SELECT doctor_name FROM Doctors
+WHERE doctor_id IN (SELECT doctor_id FROM Appointments 
+                    WHERE Patient_id IN(SELECT patient_id FROM Patients WHERE city='Mumbai'));
+-- 8. Find departments that have more doctors than the average number of doctors per department.
+SELECT department_id,COUNT(*) AS Doc_cnt FROM Doctors 
+GROUP BY department_id 
+HAVING COUNT(*) >(SELECT AVG (cnt) FROM (SELECT COUNT(*) AS CNT FROM Doctors GROUP BY department_id)t);
+
+-- 9. Find the second-highest distinct salary among doctors using a subquery.
+SELECT doctor_name,salary FROM Doctors
+WHERE salary=(SELECT MAX(salary) FROM Doctors WHERE salary<(SELECT MAX(Salary) FROM 
+                                                            Doctors));
+-- 10. Find doctors whose salary is greater than the average salary of their respective departments.
+SELECT d1.doctor_name,d1.salary FROM Doctors d1
+WHERE d1.salary>(SELECT AVG(d2.salary) FROM Doctors d2
+                 WHERE d2.department_id=d1.department_id);
+                 
+-- 11 Find the highest-paid doctor in each department. If multiple doctors have the same highest salary, display all of them
+SELECT doctor_name,salary FROM Doctors AS d1
+WHERE d1.salary=(SELECT MAX(d2.salary) FROM Doctors AS d2
+                 WHERE d2.department_id=d1.department_id);
+                 
+-- 12. Find patients who have booked more appointments than the average number of appointments booked per patient.
+SELECT Patient_id,COUNT(*) AS total_App FROM Appointments
+GROUP BY Patient_id
+HAVING COUNT(*)>(SELECT AVG(CNT)FROM(SELECT COUNT(*) AS CNT FROM Appointments 
+                                     GROUP BY patient_id)t);
+-- 13. Find doctors who have handled more appointments than the average appointment count across all doctors
+SELECT doctor_name, COUNT(*) AS Total_app FROM Doctors d
+JOIN Appointments a ON 
+d.doctor_id=a.doctor_id
+GROUP BY d.doctor_name,d.doctor_id
+HAVING COUNT(*)>(SELECT AVG(CNT) FROM(
+SELECT COUNT(*) AS CNT FROM Appointments GROUP BY doctor_id)t);
+
+-- Find doctors whose appointment count is equal to the maximum appointment count in their respective departments
+WITH doc_cnt AS(
+SELECT d.doctor_name,d.doctor_id,d.department_id,COUNT(*)AS cnt FROM Doctors d
+JOIN Appointments a ON 
+d.doctor_id=a.doctor_id
+GROUP BY doctor_id,doctor_name,department_id)
+SELECT c1.doctor_name ,c1.cnt FROM doc_cnt c1
+WHERE c1.cnt=(SELECT MAX(c2.cnt)
+              FROM doc_cnt c2
+              WHERE c2.department_id=c1.department_id);
+-- 15. Find departments where every doctor earns more than ₹50,000.
+SELECT department_name FROM Departments d1
+WHERE NOT EXISTS( SELECT 1 FROM Doctors d
+                 WHERE d.department_id=d1.department_id AND 
+                 d.salary<=50000);
+-- 16. Find patients who have appointments with doctors belonging to the Cardiology department
+SELECT patient_name,gender FROM Patients 
+WHERE Patient_id IN(SELECT patient_id FROM Appointments
+WHERE doctor_id IN(SELECT doctor_id FROM Doctors
+WHERE department_id=(SELECT department_id FROM Departments WHERE department_name='Cardiology')));
+                                                  
+-- . Find doctors who have treated more distinct patients than the average number of distinct patients treated by doctors
+SELECT
+    D.doctor_id,
+    D.doctor_name,
+    COUNT(DISTINCT A.patient_id) AS distinct_patients
+FROM Doctors D
+JOIN Appointments A
+    ON D.doctor_id = A.doctor_id
+GROUP BY
+    D.doctor_id,
+    D.doctor_name
+HAVING COUNT(DISTINCT A.patient_id) >
+(
+    SELECT AVG(distinct_patients)
+    FROM
+    (
+        SELECT
+            COUNT(DISTINCT patient_id) AS distinct_patients
+        FROM Appointments
+        GROUP BY doctor_id
+    ) X
+);
+-- Find departments whose total appointment count is greater than the average appointment count across all departments
+SELECT d.department_id,COUNT(*) AS total_App FROM Appointments a
+JOIN Doctors d ON 
+a.doctor_id=d.doctor_id 
+GROUP BY department_id
+HAVING count(*)>
+(SELECT AVG(cnt) FROM (SELECT COUNT(*) AS cnt FROM Appointments a2
+ JOIN Doctors d2 ON a2.doctor_id=d2.doctor_id
+ GROUP BY d2.department_id)t);
+ 
+-- 19. Find doctors whose salary is greater than the salary of every doctor in department ID 2.
+SELECT doctor_name,salary FROM Doctors 
+WHERE salary>ALL (SELECT MAX(salary) FROM Doctors WHERE department_id=2);
+
+-- 20. Find patients who have booked appointments with every doctor belonging to their department's corresponding specialty, using the available hospital relationships
+SELECT p.patient_name FROM Patients p
+WHERE NOT EXISTS(SELECT 1 FROM Doctors d
+WHERE d.department_id=1
+AND NOT EXISTS (SELECT 1 FROM Appointments a
+WHERE a.patient_id=p.patient_id AND 
+a.doctor_id=d.doctor_id));
+
+-- Create a CTE to calculate the average salary of all doctors. Display doctors earning more than the average salary
+WITH AvgSalary AS
+(
+    SELECT AVG(salary) AS avg_sal
+    FROM Doctors
+)
+SELECT
+    doctor_id,
+    doctor_name,
+    salary
+FROM Doctors
+WHERE salary >
+(
+SELECT avg_sal
+FROM AvgSalary
+);
+-- Create a CTE to calculate the total number of doctors in each department. Display only departments having more than three doctors.
+WITH DeptDoctorCount AS
+(
+    SELECT
+        department_id,
+        COUNT(*) AS total_doctors
+    FROM Doctors
+    GROUP BY department_id
+)
+SELECT
+    De.department_name,
+    DDC.total_doctors
+FROM DeptDoctorCount DDC
+JOIN Departments De
+    ON DDC.department_id = De.department_id
+WHERE DDC.total_doctors > 3;
+
+-- Create a CTE to calculate department-wise average salary. Display the department name and average salary for departments having an average salary greater than ₹75,000
+
+WITH DeptAvgSalary AS
+(
+    SELECT
+        department_id,
+        AVG(salary) AS avg_salary
+    FROM Doctors
+    GROUP BY department_id
+)
+SELECT
+    De.department_name,
+    DAS.avg_salary
+FROM DeptAvgSalary DAS
+JOIN Departments De
+    ON DAS.department_id = De.department_id
+WHERE DAS.avg_salary > 75000;
+
+-- Create a CTE to calculate the total appointments handled by each doctor. Display doctors who have handled more than 10 appointments.
+WITH totalappointments AS
+(
+    SELECT
+        doctor_id,
+        COUNT(*) AS total_appointments
+    FROM Appointments
+    GROUP BY doctor_id
+)
+SELECT D.doctor_name,T.total_appointments FROM Doctors D
+JOIN totalappointments T ON
+T.doctor_id=D.doctor_id
+WHERE T.total_appointments>10;
+
+-- Create a CTE to calculate the total number of appointments booked by each patient. Display patients who have booked more than three appointments-
+
+WITH totalappointments AS(
+SELECT patient_id,COUNT(*) AS total_appointments
+FROM Appointments
+GROUP BY patient_id)
+SELECT p.patient_name,T.total_appointments FROM Patients p
+JOIN totalappointments T ON 
+p.patient_id=T.patient_id
+WHERE T.total_appointments>3;
+
+-- Using two CTEs, calculate doctor-wise appointment counts and the average appointment count. Display doctors whose appointment count is greater than average.
+WITH DoctorAppointmentCount AS
+(
+    SELECT
+        doctor_id,
+        COUNT(*) AS appointment_count
+    FROM Appointments
+    GROUP BY doctor_id
+),
+AverageAppointmentCount AS
+(
+    SELECT
+        AVG(appointment_count) AS avg_appointment_count
+    FROM DoctorAppointmentCount
+)
+SELECT
+    D.doctor_id,
+    D.doctor_name,
+    DAC.appointment_count
+FROM Doctors D
+JOIN DoctorAppointmentCount DAC
+    ON D.doctor_id = DAC.doctor_id
+CROSS JOIN AverageAppointmentCount AAC
+WHERE DAC.appointment_count > AAC.avg_appointment_count;
+
+-- Using multiple CTEs, calculate department-wise appointment revenue and identify departments generating revenue greater than the average department revenue
+WITH DeptRevenue AS
+(
+    SELECT
+        D.department_id,
+        SUM(A.consultation_fee) AS revenue
+    FROM Doctors D
+    JOIN Appointments A
+        ON D.doctor_id = A.doctor_id
+    GROUP BY D.department_id
+),
+AvgRevenue AS
+(
+    SELECT
+        AVG(revenue) AS avg_revenue
+    FROM DeptRevenue
+)
+SELECT
+De.department_name,
+DR.revenue
+FROM DeptRevenue DR
+JOIN Departments De
+ON DR.department_id = De.department_id
+JOIN AvgRevenue AR
+WHERE DR.revenue > AR.avg_revenue;
+
+-- 34. Find doctors who have prescribed medicines to more patients than every other doctor in their department.
+SELECT
+    D.doctor_id,
+    COUNT(DISTINCT A.patient_id) AS patient_count
+FROM Doctors D
+JOIN Appointments A
+    ON A.doctor_id = D.doctor_id
+JOIN Prescriptions P
+    ON P.appointment_id = A.appointment_id
+GROUP BY
+    D.doctor_id,
+    D.department_id
+HAVING COUNT(DISTINCT A.patient_id) > ALL
+(
+    SELECT
+        COUNT(DISTINCT A2.patient_id)
+    FROM Doctors D2
+    JOIN Appointments A2
+        ON A2.doctor_id = D2.doctor_id
+    JOIN Prescriptions P2
+        ON P2.appointment_id = A2.appointment_id
+    WHERE D2.department_id = D.department_id
+      AND D2.doctor_id <> D.doctor_id
+    GROUP BY D2.doctor_id
+);
+-- Using a correlated subquery, find patients who have booked appointments on more than three different dates
+SELECT
+    P.patient_id,
+    P.patient_name
+FROM Patients P
+WHERE
+(
+    SELECT COUNT(DISTINCT A.appointment_date)
+    FROM Appointments A
+    WHERE A.patient_id = P.patient_id
+) > 3;
+
+-- 32. Write a query using NOT EXISTS to identify departments that do not have any doctors.
+SELECT department_name FROM Departments d1
+WHERE NOT EXISTS (SELECT 1 FROM Doctors d WHERE 
+                  d1.department_id=d.department_id);
+-- Write a query using a correlated subquery to identify doctors whose salaries are greater than the average salary of doctors in their respective departments
+SELECT doctor_name
+FROM Doctors D1
+WHERE D1.salary >
+(
+    SELECT AVG(salary)
+    FROM Doctors D2
+    WHERE D2.department_id = D1.department_id
+); 
