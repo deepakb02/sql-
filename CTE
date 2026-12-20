@@ -1,0 +1,365 @@
+CREATE TABLE Customers
+(
+    customer_id INT PRIMARY KEY,
+    customer_name VARCHAR(100),
+    city VARCHAR(50),
+    email VARCHAR(100),
+    phone VARCHAR(15),
+    registration_date DATE
+);
+CREATE TABLE Products
+(
+    product_id INT PRIMARY KEY,
+    product_name VARCHAR(100),
+    category VARCHAR(50),
+    price DECIMAL(10,2),
+    stock_quantity INT
+);
+CREATE TABLE Orders
+(
+    order_id INT PRIMARY KEY,
+    customer_id INT,
+    order_date DATE,
+    order_status VARCHAR(20),
+    FOREIGN KEY (customer_id)
+    REFERENCES Customers(customer_id)
+);
+CREATE TABLE OrderDetails
+(
+    order_detail_id INT PRIMARY KEY,
+    order_id INT,
+    product_id INT,
+    quantity INT,
+    unit_price DECIMAL(10,2),
+    FOREIGN KEY (order_id)
+    REFERENCES Orders(order_id),
+    FOREIGN KEY (product_id)
+    REFERENCES Products(product_id)
+);
+CREATE TABLE Payments
+(
+    payment_id INT PRIMARY KEY,
+    order_id INT,
+    payment_date DATE,
+    payment_method VARCHAR(30),
+    payment_status VARCHAR(20),
+    amount DECIMAL(10,2),
+    FOREIGN KEY (order_id)
+    REFERENCES Orders(order_id)
+);
+INSERT INTO Customers VALUES
+(1,'Rahul Sharma','Mumbai','rahul@gmail.com','9876543210','2026-01-10'),
+(2,'Priya Verma','Delhi','priya@gmail.com','9876543211','2026-02-15'),
+(3,'Amit Patel','Pune','amit@gmail.com','9876543212','2026-03-12'),
+(4,'Sneha Rao','Bangalore','sneha@gmail.com','9876543213','2026-04-20'),
+(5,'Karan Singh','Chennai','karan@gmail.com','9876543214','2026-05-18');
+
+INSERT INTO Products VALUES
+(101,'Laptop','Electronics',60000,20),
+(102,'Mobile','Electronics',30000,50),
+(103,'Headphones','Accessories',2000,100),
+(104,'Keyboard','Accessories',1500,80),
+(105,'Office Chair','Furniture',7000,25),
+(106,'Desk','Furniture',12000,15);
+
+INSERT INTO Orders VALUES
+(1001,1,'2026-11-01','Completed'),
+(1002,2,'2026-11-03','Completed'),
+(1003,1,'2026-11-05','Pending'),
+(1004,3,'2026-11-06','Cancelled'),
+(1005,4,'2026-11-08','Completed'),
+(1006,5,'2026-11-09','Completed'),
+(1007,2,'2026-11-10','Pending'),
+(1008,3,'2026-11-12','Completed');
+
+INSERT INTO OrderDetails VALUES
+(1,1001,101,1,60000),
+(2,1001,103,2,2000),
+(3,1002,102,1,30000),
+(4,1003,104,2,1500),
+(5,1004,105,1,7000),
+(6,1005,106,1,12000),
+(7,1006,103,3,2000),
+(8,1007,102,2,30000),
+(9,1008,105,2,7000);
+
+INSERT INTO Payments VALUES
+(501,1001,'2026-11-01','Credit Card','Completed',64000),
+(502,1002,'2026-11-03','UPI','Completed',30000),
+(503,1003,'2026-11-05','Credit Card','Pending',3000),
+(504,1004,'2026-11-06','Net Banking','Refunded',7000),
+(505,1005,'2026-11-08','UPI','Completed',12000),
+(506,1006,'2026-11-09','Credit Card','Completed',6000),
+(507,1007,'2026-11-10','UPI','Pending',60000),
+(508,1008,'2026-11-12','Net Banking','Completed',14000);
+
+-- 1. Create a stored procedure to display all customer details.
+CREATE PROCEDURE GetAllCustomers()
+BEGIN
+SELECT * FROM Customers;
+END;
+-- calling stored procedure
+CALL GetAllCustomers();
+-- 2Create a stored procedure to retrieve product details using a product ID passed as an input parameter.
+CREATE PROCEDURE Prod_Details(IN id INT)
+BEGIN 
+SELECT * FROM Products
+WHERE product_id=id;
+END;
+-- calling stored procedure
+CALL Prod_Details(103);
+-- Create a stored procedure to retrieve all products belonging to a given category.
+CREATE PROCEDURE By_category(IN p_category VARCHAR(50))
+BEGIN
+SELECT * FROM Products
+WHERE category=p_category;
+END;
+CALL By_category('Electronics');
+-- Create a stored procedure that accepts minimum and maximum prices and displays products within the specified price range
+CREATE PROCEDURE Bymaxandmin(IN min_p INT,IN max_p INT)
+BEGIN
+SELECT * FROM Products
+WHERE price BETWEEN min_p AND max_p;
+END;
+CALL Bymaxandmin(1500,5000);
+-- 5.Create a stored procedure that accepts a customer ID and order status and retrieves matching orders
+CREATE PROCEDURE morders(IN id INT,IN o_status VARCHAR(50))
+BEGIN
+SELECT * FROM Orders
+WHERE customer_id=id AND
+o_status=order_status;
+END;
+CALL morders(2,'pending');
+-- Create a stored procedure that accepts two dates and retrieves all orders placed within that date range.
+CREATE PROCEDURE twodates(IN start_d DATE,IN end_date DATE)
+BEGIN
+SELECT * FROM Orders
+WHERE order_date BETWEEN start_d AND end_date;
+END;
+CALL twodates('2026-11-01','2026-11-05');
+-- Create a stored procedure that accepts a city name and displays all customers registered in that city.
+CREATE PROCEDURE cityname(IN rcity VARCHAR(25))
+BEGIN
+SELECT * FROM Customers
+WHERE city=rcity;
+END;
+CALL cityname('mumbai');
+-- Create a stored procedure that accepts a stock threshold and displays products whose available stock is below that value
+CREATE PROCEDURE stockthreshold(IN mquantity INT,IN maquantity INT)
+BEGIN
+SELECT * FROM Products 
+WHERE stock_quantity BETWEEN mquantity AND maquantity;
+END;
+CALL stockthreshold(0,100);
+-- Create a stored procedure that accepts a customer ID and displays complete order details, including customer name, order ID, product name, quantity, unit price, and total item amount.
+CREATE PROCEDURE cusdetails(IN id INT)
+BEGIN
+SELECT c.customer_name,o.order_id,
+p.product_name,od.quantity,od.unit_price,od.quantity * od.unit_price AS total_item_amount FROM Customers c
+JOIN Orders o ON 
+c.customer_id=o.customer_id
+JOIN OrderDetails od ON 
+o.order_id=od.order_id
+JOIN Products p ON
+p.product_id=od.product_id
+WHERE c.customer_id=id;
+END;
+CALL cusdetails(1);
+-- Create a stored procedure that accepts a product ID and calculates the total quantity sold for that product.
+CREATE PROCEDURE totalquantity(IN id INT)
+BEGIN
+SELECT SUM(quantity) AS sum_quantity FROM OrderDetails
+WHERE product_id=id;
+END;
+CALL totalquantity(103);
+-- Create a stored procedure that accepts a customer ID and calculates the total number of orders placed by that customer
+CREATE PROCEDURE numoforders(IN id INT)
+BEGIN
+SELECT COUNT(*) AS TOTAL_ORDERS FROM Orders
+WHERE customer_id=id;
+END;
+CALL numoforders(1);
+-- 12. Create a stored procedure that accepts a customer ID and calculates the total amount spent by that customer, excluding cancelled orders.
+CREATE PROCEDURE tamount(IN id INT)
+BEGIN
+SELECT SUM(quantity*unit_price) AS total_spent FROM OrderDetails od
+JOIN Orders o ON 
+od.order_id=o.order_id
+WHERE o.customer_id=id AND o.order_status<>'Cancelled';
+END;
+CALL tamount(3);
+-- Create a stored procedure that accepts a payment method and payment status and calculates the total amount received through that payment method.
+CREATE PROCEDURE typepay(IN pm VARCHAR(25),IN ps VARCHAR(25))
+BEGIN
+SELECT SUM(amount) AS total_amount FROM Payments
+WHERE payment_method=pm AND payment_status=ps;
+END;
+CALL typepay('upi','completed');
+-- Create a stored procedure that accepts a category name and calculates the average price of products belonging to that category.
+CREATE PROCEDURE ncat(IN cname VARCHAR(50))
+BEGIN
+SELECT AVG(price) AS AVG_PRICE FROM Products
+WHERE category=cname;
+END;
+CALL ncat('Electronics');
+-- Create a stored procedure that accepts a minimum revenue amount and displays customers whose total order value exceeds the specified amount. Exclude cancelled orders.
+CREATE PROCEDURE revenueamount(IN mrev INT)
+BEGIN
+SELECT c.customer_name,SUM(od.quantity*od.unit_price)AS total_Revenue
+FROM Customers c
+JOIN Orders o ON
+o.customer_id=c.customer_id
+JOIN OrderDetails od ON
+od.order_id=o.order_id 
+WHERE o.order_status<>'Cancelled'
+GROUP BY 
+c.customer_name
+HAVING SUM(od.quantity*od.unit_price)>mrev;
+END;
+CALL revenueamount(50000);
+-- Create a stored procedure that accepts a date range and calculates the total number of orders and total revenue generated during that period.
+CREATE PROCEDURE generate(IN sdate DATE,IN edate DATE)
+BEGIN 
+SELECT COUNT(DISTINCT od.order_id),SUM(od.quantity*od.unit_price) AS total_revenue FROM OrderDetails od
+JOIN Orders o on 
+od.order_id=o.order_id
+WHERE o.order_date BETWEEN sdate AND edate;
+END;
+CALL generate('2026-11-01','2026-11-06');
+-- Create a stored procedure that accepts a customer ID and calculates the number of distinct products purchased by that customer.
+CREATE PROCEDURE input(IN id INT)
+BEGIN
+SELECT COUNT(DISTINCT od.product_id) AS total_products
+FROM Orders o
+JOIN OrderDetails od ON
+o.order_id=od.order_id
+WHERE o.customer_id=id;
+END;
+CALL input(1);
+-- Create a stored procedure using a local variable to calculate and display the total revenue generated by a particular product
+CREATE PROCEDURE ProductRevenue(IN p_product_id INT)
+BEGIN
+DECLARE total_rev DECIMAL(10,2);
+SELECT
+SUM(quantity * unit_price)
+INTO total_rev
+FROM OrderDetails
+WHERE product_id = p_product_id;
+SELECT total_rev AS total_revenue;
+END;
+CALL ProductRevenue(101);
+-- Create a stored procedure using multiple local variables to calculate the total order amount, total payment amount, and outstanding amount for a given order ID.
+CREATE PROCEDURE mlv(IN p_order_id INT)
+BEGIN
+DECLARE v_order_amount DECIMAL(10,2);
+DECLARE v_payment_amount DECIMAL(10,2);
+DECLARE v_outstanding_amount DECIMAL(10,2);
+SELECT
+SUM(quantity * unit_price)
+INTO v_order_amount
+FROM OrderDetails
+WHERE order_id = p_order_id;
+SELECT
+COALESCE(SUM(amount), 0)
+INTO v_payment_amount
+FROM Payments
+    WHERE order_id = p_order_id;
+
+    SET v_outstanding_amount =
+        v_order_amount - v_payment_amount;
+
+    SELECT
+        v_order_amount AS total_order_amount,
+        v_payment_amount AS total_payment_amount,
+        v_outstanding_amount AS outstanding_amount;
+END;
+CALL mlv(1001);
+-- 30. Create a stored procedure that accepts a minimum number of orders and identifies customers who have placed at least that many orders. Display customer name, city, and total orders.
+
+CREATE PROCEDURE CustomersByMinOrders
+(
+    IN p_min_orders INT
+)
+BEGIN
+    SELECT
+        C.customer_name,
+        C.city,
+        COUNT(O.order_id) AS total_orders
+    FROM Customers C
+    JOIN Orders O
+        ON C.customer_id = O.customer_id
+    GROUP BY
+        C.customer_id,
+        C.customer_name,
+        C.city
+    HAVING COUNT(O.order_id) >= p_min_orders;
+END;
+CALL CustomersByMinOrders(2);
+-- 
+CREATE PROCEDURE CustomerOrderHistory
+(
+    IN p_customer_id INT
+)
+BEGIN
+    SELECT
+        C.customer_name,
+        O.order_id,
+        O.order_date,
+        O.order_status,
+        P.payment_id,
+        P.payment_date,
+        P.payment_method,
+        P.payment_status,
+        P.amount
+    FROM Customers C
+    JOIN Orders O
+        ON C.customer_id = O.customer_id
+    LEFT JOIN Payments P
+        ON O.order_id = P.order_id
+    WHERE C.customer_id = p_customer_id;
+END;
+CALL CustomerOrderHistory(1);
+-- 23. Create a stored procedure using an OUT parameter to return the total number of orders placed by a given customer.
+CREATE PROCEDURE GetTotalOrders
+(
+    IN p_customer_id INT,
+    OUT p_total_orders INT
+)
+BEGIN
+    SELECT COUNT(*)
+    INTO p_total_orders
+    FROM Orders
+    WHERE customer_id = p_customer_id;
+END;
+CALL GetTotalOrders(3, @total_orders);
+-- Create a stored procedure using an OUT parameter to return the total revenue generated by a particular product.
+CREATE PROCEDURE GetProductRevenue
+(IN p_product_id INT,OUT p_total_revenue DECIMAL(10,2))
+BEGIN
+SELECT
+COALESCE(SUM(quantity * unit_price), 0)
+INTO p_total_revenue
+FROM OrderDetails
+WHERE product_id = p_product_id;
+END;
+CALL GetProductRevenue(101, @revenue);
+-- Create a stored procedure using an INOUT parameter to accept a product's stock quantity and increase it by a specified amount.
+CREATE PROCEDURE stockaccept(IN p_product_id INT ,INOUT p_stock INT, IN p_amount INT)
+BEGIN
+SELECT stock_quantity INTO p_stock FROM Products
+WHERE product_id=p_product_id;
+SET p_stock=p_stock+p_amount;
+UPDATE Products
+SET stock_quantity=p_stock
+WHERE product_id=p_product_id;
+END;
+SET @stock=0;
+CALL stockaccept(101,@stock,30);
+SELECT @stock;
+--
+CREATE PROCEDURE countp(OUT p_total INT)
+BEGIN
+SELECT COUNT(*) INTO p_total FROM Products;
+END;
+CALL countp(@p_total);
+SELECT @p_total;
