@@ -1,0 +1,377 @@
+CREATE TABLE Customers (
+    Customer_ID INT PRIMARY KEY,
+    Customer_Name VARCHAR(100),
+    Email VARCHAR(100),
+    City VARCHAR(50),
+    Registration_Date DATE
+);
+CREATE TABLE Products (
+    Product_ID INT PRIMARY KEY,
+    Product_Name VARCHAR(100),
+    Category VARCHAR(50),
+    Price DECIMAL(10,2),
+    Stock INT
+);
+CREATE TABLE Orders (
+    Order_ID INT PRIMARY KEY,
+    Customer_ID INT,
+    Order_Date DATE,
+    Status VARCHAR(30)
+);
+CREATE TABLE Order_Details (
+    Detail_ID INT PRIMARY KEY,
+    Order_ID INT,
+    Product_ID INT,
+    Quantity INT,
+    Unit_Price DECIMAL(10,2)
+);
+INSERT INTO Customers VALUES
+(1,'Arjun Kumar','arjun@gmail.com','Mumbai','2025-01-15'),
+(2,'Sneha Patil','sneha@yahoo.com','Pune','2025-02-20'),
+(3,'Karan Sharma','karan@gmail.com','Delhi','2025-03-10'),
+(4,'Meera Joshi','meera@gmail.com','Mumbai','2025-04-25'),
+(5,'Rohan Verma','rohan@hotmail.com','Bangalore','2025-05-18'),
+(6,'Jatin Arora','jatin@gmail.com','Delhi','2025-06-12'),
+(7,'Ananya Gupta','ananya@gmail.com','Pune','2025-06-25'),
+(8,'Rahul Narayan','rahul@gmail.com','Chennai','2025-07-05'),
+(9,'Varun Agarwal','varun@gmail.com','Mumbai','2025-02-08'),
+(10,'Sarika Nair','sarika@gmail.com','Pune','2025-03-22');
+
+INSERT INTO Products VALUES
+(101,'Laptop','Electronics',65000,20),
+(102,'Smartphone','Electronics',45000,12),
+(103,'Dining Table','Furniture',15000,10),
+(104,'Air Conditioner','Appliances',50000,8),
+(105,'Mixer Grinder','Appliances',3500,40),
+(106,'Office Chair','Furniture',7000,25),
+(107,'Watch','Fashion',6000,50),
+(108,'Water Bottle','Home',1200,60),
+(109,'Backpack','Accessories',2500,35),
+(110,'Tablet','Electronics',28000,18),
+(111,'Camera','Electronics',42000,14),
+(112,'Printer','Office',9000,22);
+
+INSERT INTO Orders VALUES
+(1001,1,'2025-07-01','Delivered'),
+(1002,2,'2025-07-06','Shipped'),
+(1003,3,'2025-07-08','Pending'),
+(1004,4,'2025-07-10','Delivered'),
+(1005,5,'2025-07-12','Cancelled'),
+(1006,6,'2025-07-15','Shipped'),
+(1007,7,'2025-07-18','Delivered'),
+(1008,8,'2025-07-21','Shipped'),
+(1009,1,'2025-07-25','Delivered'),
+(1010,2,'2025-07-28','Pending'),
+(1011,3,'2025-08-02','Delivered'),
+(1012,9,'2025-08-05','Shipped'),
+(1013,10,'2025-08-08','Delivered');
+
+INSERT INTO Order_Details VALUES
+(1,1001,101,1,65000),
+(2,1001,109,2,2500),
+
+(3,1002,102,1,45000),
+(4,1002,108,3,1200),
+
+(5,1003,105,2,3500),
+(6,1003,109,1,2500),
+
+(7,1004,110,2,28000),
+(8,1004,112,1,9000),
+
+(9,1005,103,1,15000),
+(10,1005,106,2,7000),
+
+(11,1006,111,1,42000),
+(12,1006,107,3,6000),
+
+(13,1007,108,4,1200),
+(14,1007,109,2,2500),
+
+(15,1008,110,1,28000),
+(16,1008,105,3,3500),
+
+(17,1009,101,1,65000),
+(18,1009,112,2,9000),
+
+(19,1010,109,1,2500),
+
+(20,1011,106,3,7000),
+
+(21,1012,102,2,45000),
+
+(22,1013,111,1,42000);
+
+-- 1.	The inventory manager wants to identify products priced between ₹2,000 and ₹50,000, with stock greater than 15 units, excluding Electronics and Fashion categories. Display all matching products.
+SELECT *
+FROM Products
+WHERE Price BETWEEN 2000 AND 50000
+AND Stock > 15
+AND Category NOT IN ('Electronics', 'Fashion');
+  
+ -- 2.	Identify customers registered between 1 February 2025 and 30 June 2025 who belong to Mumbai, Pune or Delhi, and whose names do not start with the letters A or J.
+ SELECT * FROM Customers 
+ WHERE Registration_Date BETWEEN '2025-02-01' AND '2025-06-30' AND
+ City IN ('Mumbai','Pune','Delhi')
+AND NOT (Customer_Name LIKE 'A%' OR Customer_Name LIKE 'J%');
+
+-- 3.	The sales department wants to identify orders that are either Delivered or Shipped, placed between 5 July and 20 July 2025, excluding orders belonging to customer IDs 2 and 6.
+SELECT *
+FROM Orders
+WHERE Status IN ('Delivered','Shipped')
+  AND Order_Date BETWEEN '2025-07-05' AND '2025-07-20'
+  AND Customer_ID NOT IN (2,6);
+  
+-- 4.	Identify products whose names contain the letter 'a', have a price above ₹5,000 and stock below 30 units. Exclude products belonging to the Furniture category
+
+SELECT * FROM Products 
+WHERE Product_Name Like '%A%' AND
+Price > 5000 AND Stock <30 AND
+Category NOT IN ('Furniture');
+
+-- 5.	Find customers whose email addresses end with 'gmail.com', whose city is not Bangalore, and whose registration date is after 1 March 2025.
+SELECT * FROM Customers
+WHERE Email LIKE '%gmail.com%' AND
+City NOT IN ('Bangalore')
+AND Registration_Date > 2025-03-01;
+
+-- 6.6.	Identify products with prices above ₹40,000 OR stock below 15 units, but exclude products belonging to the Appliances category
+
+SELECT * FROM Products
+WHERE Price > 40000 AND 
+Stock  < 15 AND 
+Category<>'Appliances';
+
+-- 7.	Find orders that are not Cancelled or Pending, placed after 5 July 2025, and belong to customers with IDs between 1 and 7
+
+SELECT * FROM Orders
+WHERE (Status='Cancelled' OR Status='Pending') AND
+Customer_ID BETWEEN '1' AND '7';
+
+-- 8.8.	Identify products with a price between ₹1,000 and ₹30,000, stock greater than 20, and product names that do not contain the letter 'e'.
+SELECT * FROM Products
+WHERE (Price Between 1000 AND 30000) AND 
+Stock>20 AND 
+Product_Name NOT LIKE '%e%';
+
+-- 9.9.	Find customers whose names contain 'an' or 'ar', belong to Mumbai or Pune, and registered before 1 July 2025.
+SELECT *
+FROM Customers
+WHERE (Customer_Name LIKE '%an%'
+       OR Customer_Name LIKE '%ar%')
+  AND City IN ('Mumbai','Pune')
+  AND Registration_Date < '2025-07-01';
+  
+-- 10.	Identify order-detail records where quantity is at least 2, unit price is above ₹1,000, and order ID is not between 1003 and 1007
+
+SELECT * FROM Order_Details 
+WHERE Quantity > 2 AND
+Unit_Price >1000 AND
+Order_ID NOT BETWEEN '1003' AND '1007';
+
+-- 11Find the total number of products available in each category.
+SELECT Category,
+       COUNT(*) AS Total_Products
+FROM Products
+GROUP BY Category;
+
+-- 12Calculate the total inventory value for each product category using product price multiplied by stock quantity
+SELECT Category,
+       SUM(Price * Stock) AS Total_Inventory_Value
+FROM Products
+GROUP BY Category;
+
+-- 13.	Find the average product price, minimum price and maximum price for every category.
+SELECT Category,
+       AVG(Price) AS Avg_Price,
+       MIN(Price) AS Min_Price,
+       MAX(Price) AS Max_Price
+FROM Products
+GROUP BY Category;
+
+-- 14 Identify categories where the total stock quantity exceeds 50 units.
+SELECT Category,SUM(Stock) AS Total_Stock FROM Products
+GROUP BY Category
+HAVING Total_Stock>50;
+
+-- 15 Find the number of customers registered in each city and display only cities having more than one customer
+SELECT City,COUNT(*) AS Cus_By_City FROM Customers
+GROUP BY City
+HAVING Cus_By_City>1;
+
+-- 16Calculate the total number of orders placed by each customer and display customers who have placed at least two orders
+SELECT Customer_ID,
+       COUNT(*) AS Total_Orders
+FROM Orders
+GROUP BY Customer_ID
+HAVING COUNT(*) >= 2;
+
+-- 17Find the number of orders under each order status and display only statuses having more than one order
+SELECT Status,COUNT(*) FROM Orders
+GROUP BY Status
+HAVING COUNT(*)>1;
+-- 18Calculate the total quantity ordered for each product and identify products whose total ordered quantity exceeds two units.
+SELECT Product_ID,
+       SUM(Quantity) AS Total_Quantity
+FROM Order_Details
+GROUP BY Product_ID
+HAVING SUM(Quantity) > 2;
+
+-- 19Calculate the average quantity ordered for each product and display only products whose average quantity exceeds 1.5
+SELECT Product_ID,AVG(Quantity) AS Avg_Qty FROM Order_Details
+GROUP BY Product_ID
+HAVING Avg_Qty>1.5;
+
+-- 20Find the minimum and maximum order quantity for each product, considering only order-detail records with unit prices above ₹2,000.
+SELECT Product_ID,
+MAX(Quantity),MIN(Quantity) FROM Order_Details
+WHERE Unit_Price>2000
+GROUP BY Product_ID;
+
+-- 21.Identify product categories where the average product price exceeds ₹10,000 and total stock is below 100 units.
+SELECT Category,AVG(Price),SUM(Stock) FROM Products
+GROUP BY Category
+HAVING AVG(Price)>10000 AND
+SUM(Stock)<100;
+
+-- 22.Find customers who have placed more than one order, considering only Delivered orders
+SELECT Customer_ID,COUNT(*) FROM Orders
+WHERE Status='Delivered'
+GROUP BY Customer_ID
+HAVING COUNT(*)>1;
+
+-- 23.	Calculate the total order value for each order using quantity multiplied by unit price. Display only orders with a total value greater than ₹30,000.
+SELECT Order_ID ,SUM(Quantity*Unit_Price) AS TOtal_order_value FROM Order_Details
+GROUP BY Order_ID
+HAVING Total_order_value>30000;
+
+-- 24.Find product categories having at least two products and an average price greater than ₹5,000. Display the results in descending order of average pric
+SELECT Category,
+       COUNT(*) AS Total_Products,
+       AVG(Price) AS Avg_Price
+FROM Products
+GROUP BY Category
+HAVING Total_Products >= 2
+   AND Avg_Price > 5000
+ORDER BY Avg_Price DESC;
+
+-- 25.	Identify the top three products based on total available inventory value, calculated using price multiplied by stock quantity
+SELECT Product_ID,
+       Product_Name,
+       Price * Stock AS Inventory_Value
+FROM Products
+ORDER BY Inventory_Value DESC
+LIMIT 3;
+
+-- 26 Find the top five customers based on the number of orders placed. Display customer ID and total order count in descending order.
+SELECT Customer_ID,
+       COUNT(*) AS Total_Orders
+FROM Orders
+GROUP BY Customer_ID
+ORDER BY Total_Orders DESC
+LIMIT 5;
+-- 27Identify the two product categories with the highest average product price, considering only products with stock greater than 10 units.
+SELECT Category,
+       AVG(Price) AS Avg_Price
+FROM Products
+WHERE Stock > 10
+GROUP BY Category
+ORDER BY Avg_Price DESC
+LIMIT 2;
+-- 28Find the top three products with the highest total quantity ordered, displaying product ID and total quantity.
+SELECT Product_ID,
+       SUM(Quantity) AS Total_Quantity
+FROM Order_Details
+GROUP BY Product_ID
+ORDER BY Total_Quantity DESC
+LIMIT 3;
+-- 29Display product categories having total stock greater than 20 units, sorted by total stock in descending order, and return only the top two categories
+SELECT Category,SUM(Stock) AS Total_Stock FROM Products
+GROUP BY Category
+HAVING Total_Stock>20
+ORDER BY Total_Stock DESC
+LIMIT 2;
+
+-- 30.	Find customers who have placed at least one order, considering orders placed after 1 July 2025, and display the top three customers based on their number of orders.
+SELECT Customer_ID,
+       COUNT(*) AS Total_Orders
+FROM Orders
+WHERE Order_Date > '2025-07-01'
+GROUP BY Customer_ID
+HAVING COUNT(*) >= 1
+ORDER BY Total_Orders DESC
+LIMIT 3;
+
+-- 31Display all customer names in uppercase and their city names in lowercase
+SELECT UPPER(Customer_Name),LOWER(City) FROM
+Customers;
+
+-- 32.Create a customer identification code by combining the first three characters of the customer name with the customer ID padded to five digits
+SELECT Customer_ID,
+       Customer_Name,
+       CONCAT(
+           LEFT(Customer_Name, 3),
+           LPAD(Customer_ID, 5, '0')
+       ) AS Customer_Code
+FROM Customers;
+
+-- 33Extract the username and domain separately from every customer's email address. 
+SELECT Customer_Name,
+       Email,
+       SUBSTRING_INDEX(Email, '@', 1) AS Username,
+       SUBSTRING_INDEX(Email, '@', -1) AS Domain
+FROM Customers;
+
+-- 34 34.	Display customer names along with their name length. Identify customers whose names contain more than 10 characters
+SELECT Customer_Name,
+       LENGTH(Customer_Name) AS Name_Length
+FROM Customers
+WHERE LENGTH(Customer_Name) > 10;
+
+-- 35
+SELECT CONCAT(
+       Customer_Name,
+       ' | ',
+       City,
+       ' | ',
+       Email
+       ) AS Customer_Info
+FROM Customers;
+
+-- 36 
+SELECT Customer_ID,
+       Customer_Name,
+       REPLACE(City,'Mumbai','Bombay') AS City
+FROM Customers;
+
+-- 37 
+SELECT Product_Name,
+       LEFT(Product_Name,4) AS First_4,
+       RIGHT(Product_Name,3) AS Last_3
+FROM Products;
+
+-- 38 
+SELECT Product_Name,
+       INSTR(Product_Name,'a') AS Position_A
+FROM Products
+WHERE Product_Name LIKE '%a%'
+ORDER BY Position_A;
+
+-- 39
+SELECT CONCAT('PROD-',
+              LPAD(Product_ID,6,'0')
+             ) AS Product_Code,
+       UPPER(Product_Name) AS Product_Name
+FROM Products;
+-- 40
+SELECT Customer_ID,
+       UPPER(Customer_Name) AS Customer_Name,
+       LEFT(SUBSTRING_INDEX(Email,'@',1),5) AS Username_First5,
+       SUBSTRING_INDEX(Email,'@',-1) AS Domain,
+       City,
+       CONCAT(
+              LEFT(Customer_Name,3),
+              LPAD(Customer_ID,5,'0')
+             ) AS Customer_Code
+FROM Customers
+ORDER BY Customer_Name;
