@@ -1,0 +1,270 @@
+CREATE TABLE Customers (
+    Customer_ID INT PRIMARY KEY,
+    Customer_Name VARCHAR(50),
+    City VARCHAR(30),
+    Email VARCHAR(50),
+    Registration_Date DATE
+);
+INSERT INTO Customers VALUES
+(1,'Amit Sharma','Mumbai','amit@gmail.com','2025-01-10'),
+(2,'Priya Verma','Pune','priya@yahoo.com','2025-02-15'),
+(3,'Rahul Singh','Delhi','rahul@gmail.com','2025-03-20'),
+(4,'Sneha Patel','Bangalore','sneha@gmail.com','2025-04-12'),
+(5,'Karan Mehta','Chennai','karan@hotmail.com','2025-05-05'),
+(6,'Anjali Rao','Hyderabad','anjali@gmail.com','2025-06-08');
+
+CREATE TABLE Products (
+    Product_ID INT PRIMARY KEY,
+    Product_Name VARCHAR(50),
+    Category VARCHAR(30),
+    Price DECIMAL(10,2),
+    Stock INT
+);
+INSERT INTO Products VALUES
+(101,'Laptop','Electronics',65000,20),
+(102,'Mobile','Electronics',25000,35),
+(103,'Chair','Furniture',4500,60),
+(104,'Table','Furniture',8000,25),
+(105,'Refrigerator','Appliances',30000,15),
+(106,'Washing Machine','Appliances',28000,18);
+CREATE TABLE Orders (
+    Order_ID INT PRIMARY KEY,
+    Customer_ID INT,
+    Order_Date DATE,
+    Order_Status VARCHAR(20),
+    FOREIGN KEY (Customer_ID)
+    REFERENCES Customers(Customer_ID)
+);
+INSERT INTO Orders VALUES
+(1001,1,'2025-07-01','Delivered'),
+(1002,2,'2025-07-03','Pending'),
+(1003,3,'2025-07-05','Shipped'),
+(1004,1,'2025-07-08','Delivered'),
+(1005,4,'2025-07-10','Cancelled'),
+(1006,5,'2025-07-12','Pending');
+
+CREATE TABLE Order_Details (
+    Detail_ID INT PRIMARY KEY,
+    Order_ID INT,
+    Product_ID INT,
+    Quantity INT,
+    FOREIGN KEY (Order_ID)
+    REFERENCES Orders(Order_ID),
+    FOREIGN KEY (Product_ID)
+    REFERENCES Products(Product_ID)
+);
+INSERT INTO Order_Details VALUES
+(1,1001,101,1),
+(2,1001,103,2),
+(3,1002,102,1),
+(4,1003,104,1),
+(5,1004,105,1),
+(6,1005,103,4),
+(7,1006,106,1);
+CREATE TABLE Employees (
+    Employee_ID INT PRIMARY KEY,
+    Employee_Name VARCHAR(50),
+    Department VARCHAR(30),
+    Manager_ID INT
+);
+INSERT INTO Employees VALUES
+(1,'Rajesh','HR',NULL),
+(2,'Suman','HR',1),
+(3,'Vikram','Sales',1),
+(4,'Deepak','Sales',3),
+(5,'Pooja','IT',1),
+
+-- Display all customers.
+SELECT * FROM Customers;
+
+-- Display customer names and cities.
+SELECT Customer_Name,City FROM Customers;
+
+-- Show products costing more than ₹10,000
+SELECT * FROM Products
+WHERE Price>10000;
+
+-- Find customers from Mumbai or Bangalore.
+SELECT * FROM Customers 
+WHERE City='Mumbai' OR City='Bangalore';
+
+-- Show products belonging to Electronics category.
+SELECT * FROM Products
+WHERE Category='Electronics';
+
+-- Find customers whose email contains "gmail"
+SELECT *  FROM Customers 
+WHERE Email LIKE '%@gmail%';
+
+-- Find customers whose name starts with 'A'
+SELECT * FROM Customers 
+WHERE Customer_Name LIKE 'A%';
+
+-- Find products whose name ends with 'e
+SELECT * FROM Products 
+WHERE Product_Name LIKE '%e';
+
+-- Sort products by price in descending order.
+SELECT * FROM Products 
+ORDER BY Price DESC;
+
+-- Display customers sorted by registration date.
+SELECT * FROM Customers
+ORDER BY Registration_Date;
+
+-- Count total customers.
+SELECT COUNT(*) AS Total_Customers FROM Customers;
+
+-- Find the average product price.
+SELECT AVG (Price) AS Avg_Price FROM Products;
+
+-- Find the maximum product price.
+SELECT MAX(Price) AS Max_price FROM Products;
+
+-- Find the minimum product price.
+SELECT MIN(Price) AS Min_Price FROM Products;
+
+-- Find the total stock available.
+SELECT SUM(Stock)AS Total_Stock FROM Products;
+
+-- Count products in each category.
+SELECT Category, COUNT(*) AS Cat_count FROM Products
+GROUP BY Category;
+
+-- Find the average price of each category.
+SELECT Category,AVG(Price) FROM Products
+GROUP BY Category;
+
+-- Find the total stock in each category.
+SELECT Category,SUM(Stock) AS Total_Stock FROM Products
+GROUP BY Category
+ORDER BY Total_Stock;
+
+-- Find the highest-priced product category-wise.
+SELECT Category,MAX(Price) AS Highest_Price FROM Products
+GROUP BY Category
+ORDER BY Highest_Price DESC;
+
+-- Count orders by status.
+SELECT Order_Status,COUNT(*) AS Total_Orders FROM Orders
+GROUP BY Order_Status;
+
+-- Show categories having more than 1 product.
+SELECT Category,COUNT(*) AS Prod_Count FROM Products
+GROUP BY Category
+HAVING Prod_Count>1; 
+
+-- Show categories whose average price exceeds ₹20,000.
+SELECT Category,AVG(Price) FROM Products
+GROUP BY Category
+HAVING AVG(Price)>20000
+ORDER BY AVG(Price) DESC;
+
+-- Show customers who placed more than 1 order.
+SELECT Customer_ID, COUNT(*) FROM Orders
+GROUP BY Customer_ID
+HAVING COUNT(*)>1;
+
+-- Show customer name with order date.
+SELECT C.Customer_Name, O.Order_Date FROM Customers AS C
+JOIN Orders AS O
+ON C.Customer_ID=O.Customer_ID;
+
+-- Show customer name with order status.
+SELECT C.Customer_Name,O.Order_Status FROM Customers AS C
+JOIN Orders AS O
+ON C.Customer_ID=O.Customer_ID
+ORDER BY Order_Status DESC;
+
+-- Show Order ID and Ordered Product Names.
+SELECT P.Product_Name,OD.Order_ID FROM Products AS P
+JOIN Order_Details AS OD 
+ON P.Product_ID=OD.Product_ID;
+
+-- Show customer name and products they purchased.
+SELECT C.Customer_Name,
+       P.Product_Name
+FROM Customers C
+JOIN Orders O
+    ON C.Customer_ID = O.Customer_ID
+JOIN Order_Details OD
+    ON O.Order_ID = OD.Order_ID
+JOIN Products P
+    ON OD.Product_ID = P.Product_ID;
+    
+-- Show all customers and their orders (including customers with no orders).
+SELECT C.Customer_Name,
+       P.Product_Name
+FROM Customers C
+LEFT JOIN Orders O
+    ON C.Customer_ID = O.Customer_ID
+LEFT JOIN Order_Details OD
+    ON O.Order_ID = OD.Order_ID
+LEFT JOIN Products P
+    ON OD.Product_ID = P.Product_ID;
+    
+-- Show all products and order details
+SELECT P.Product_Name,
+       OD.Order_ID,
+       OD.Quantity
+FROM Products P
+LEFT JOIN Order_Details OD
+ON P.Product_ID = OD.Product_ID;
+
+-- Customer_Name, Order_ID,Product_Name,Quantity
+SELECT C.Customer_Name,
+	O.Order_ID,
+    P.Product_Name,
+    OD.Quantity
+FROM Customers C
+LEFT JOIN Orders O ON
+C.Customer_ID=O.Customer_ID
+LEFT JOIN Order_Details OD ON
+O.Order_ID=OD.Order_ID
+LEFT JOIN Products P ON
+P.Product_ID=OD.Product_ID;
+
+-- Show total quantity sold for each product.
+SELECT P.Product_Name,SUM(OD.Quantity) FROM Products P
+JOIN Order_Details OD ON
+P.Product_ID=OD.Product_ID
+GROUP BY P.Product_Name;
+
+-- Show total amount generated by each product.
+SELECT P.Product_Name,
+       SUM(P.Price * OD.Quantity) AS Total_Revenue
+FROM Products P
+JOIN Order_Details OD
+ON P.Product_ID = OD.Product_ID
+GROUP BY P.Product_Name;
+
+-- Show employee name and manager name (SELF JOIN)
+SELECT E.Employee_Name AS Employee,
+       M.Employee_Name AS Manager
+FROM Employees E
+JOIN Employees M
+ON E.Manager_ID = M.Employee_ID;
+
+-- Q35: Show all employees working under Rajesh
+SELECT E.Employee_Name
+FROM Employees E
+JOIN Employees M
+ON E.Manager_ID = M.Employee_ID
+WHERE M.Employee_Name = 'Rajesh';
+
+-- Find the customer who spent the highest amount.
+SELECT C.Customer_Name,
+       SUM(P.Price * OD.Quantity) AS Total_Spending
+FROM Customers C
+JOIN Orders O
+    ON C.Customer_ID = O.Customer_ID
+JOIN Order_Details OD
+    ON O.Order_ID = OD.Order_ID
+JOIN Products P
+    ON OD.Product_ID = P.Product_ID
+GROUP BY C.Customer_ID, C.Customer_Name
+ORDER BY Total_Spending DESC
+LIMIT 1;
+
+--
+(6,'Arun','IT',5);
