@@ -1,0 +1,285 @@
+CREATE TABLE Departments (
+    department_id INT PRIMARY KEY,
+    department_name VARCHAR(50),
+    location VARCHAR(50)
+);
+CREATE TABLE Doctors (
+    doctor_id INT PRIMARY KEY,
+    doctor_name VARCHAR(100),
+    department_id INT,
+    salary DECIMAL(10,2),
+    manager_id INT
+);
+CREATE TABLE Patients (
+    patient_id INT PRIMARY KEY,
+    patient_name VARCHAR(100),
+    gender VARCHAR(10),
+    city VARCHAR(50),
+    age INT
+);
+CREATE TABLE Appointments (
+    appointment_id INT PRIMARY KEY,
+    patient_id INT,
+    doctor_id INT,
+    appointment_date DATE,
+    consultation_fee DECIMAL(10,2),
+    status VARCHAR(20)
+);
+CREATE TABLE Prescriptions (
+    prescription_id INT PRIMARY KEY,
+    appointment_id INT,
+    medicine_name VARCHAR(100),
+    dosage VARCHAR(50),
+    medicine_cost DECIMAL(10,2)
+);
+INSERT INTO Departments VALUES
+(1, 'Cardiology', 'Block A'),
+(2, 'Neurology', 'Block B'),
+(3, 'Orthopedics', 'Block C'),
+(4, 'Dermatology', 'Block D'),
+(5, 'Pediatrics', 'Block E'),
+(6, 'Oncology', 'Block F');
+INSERT INTO Doctors VALUES
+(101, 'Dr. Sharma', 1, 120000, NULL),
+(102, 'Dr. Mehta', 1, 95000, 101),
+(103, 'Dr. Khan', 2, 110000, 101),
+(104, 'Dr. Joshi', 3, 90000, 101),
+(105, 'Dr. Patel', 2, 105000, 103),
+(106, 'Dr. Reddy', 4, 85000, NULL),
+(107, 'Dr. Verma', 5, 80000, 101),
+(108, 'Dr. Kapoor', 3, 92000, 104);
+INSERT INTO Patients VALUES
+(1, 'Aarav', 'Male', 'Mumbai', 35),
+(2, 'Diya', 'Female', 'Pune', 28),
+(3, 'Kabir', 'Male', 'Nashik', 45),
+(4, 'Ananya', 'Female', 'Mumbai', 32),
+(5, 'Vivaan', 'Male', 'Delhi', 12),
+(6, 'Meera', 'Female', 'Pune', 55),
+(7, 'Ishaan', 'Male', 'Nagpur', 40),
+(8, 'Sara', 'Female', 'Mumbai', 25),
+(9, 'Arjun', 'Male', 'Nashik', 60),
+(10, 'Kiara', 'Female', 'Delhi', 18);
+INSERT INTO Appointments VALUES
+(1001, 1, 101, '2026-11-01', 1500, 'Completed'),
+(1002, 2, 102, '2026-11-02', 1200, 'Completed'),
+(1003, 1, 101, '2026-11-05', 1500, 'Completed'),
+(1004, 3, 103, '2026-11-06', 1800, 'Pending'),
+(1005, 4, 104, '2026-11-07', 1000, 'Completed'),
+(1006, 5, 105, '2026-11-08', 1200, 'Cancelled'),
+(1007, 8, 103, '2026-11-09', 1800, 'Completed'),
+(1008, 9, 108, '2026-11-10', 1500, 'Pending'),
+(1009, 2, 102, '2026-11-12', 1200, 'Completed'),
+(1010, 10, 107, '2026-11-15', 900, 'Completed'),
+(1011, 11, 101, '2026-11-16', 1500, 'Completed');
+INSERT INTO Prescriptions VALUES
+(501, 1001, 'Medicine A', '1 tablet daily', 500),
+(502, 1002, 'Medicine B', '2 tablets daily', 300),
+(503, 1003, 'Medicine C', '1 tablet daily', 700),
+(504, 1004, 'Medicine D', 'After meals', 450),
+(505, 1005, 'Medicine E', 'Twice daily', 600),
+(506, 1012, 'Medicine F', 'Once daily', 250),
+(507, 1007, 'Medicine G', '1 tablet daily', 350),
+(508, 1008, 'Medicine H', 'Twice daily', 800),
+(509, 1010, 'Medicine I', 'After meals', 400);
+
+
+-- Display:Appointment ID,Appointment Date,Patient Name,Doctor Name,Consultation Fee
+SELECT A.appointment_id,A.appointment_date,P.patient_name, A.consultation_fee,D.doctor_name FROM Appointments A
+JOIN Patients P ON
+A.patient_id=P.patient_id
+JOIN Doctors D ON
+D.doctor_id=A.doctor_id;
+
+-- 2Display:Patient Name,Doctor Name,Appointment Date,Status,Show only completed   		appointments.
+SELECT A.appointment_date,A.status,P.patient_name,D.doctor_name FROM Appointments A
+JOIN Patients P ON
+A.patient_id=P.patient_id
+JOIN Doctors D ON
+A.doctor_id=D.doctor_id
+WHERE A.status LIKE '%completed';
+
+-- Display:Doctor Name,Department Name,Location,Salary,Show doctors along with the department they belong to.
+SELECT D.doctor_name,De.department_name,De.location,D.salary FROM Doctors D
+JOIN Departments De ON
+D.department_id=De.department_id;
+
+-- Display:Appointment ID,Patient Name,Doctor Name,Department Name,Appointment Date
+SELECT A.appointment_id,P.patient_name,D.doctor_name,De.department_name,
+A.appointment_date FROM Appointments A 
+JOIN Patients P ON
+A.patient_id=P.patient_id
+JOIN Doctors D ON 
+D.doctor_id=A.doctor_id 
+JOIN Departments De ON
+De.department_id=D.department_id;
+
+-- Display:All doctors,Department Name
+SELECT D.doctor_name,De.department_name FROM Doctors D
+LEFT JOIN Departments De ON
+D.department_id=De.department_id;
+
+-- Display:Doctor Name,Manager Name,Use the Doctors table only.
+SELECT D.doctor_name,M.doctor_name AS Manager_name FROM Doctors D
+JOIN Doctors M ON
+D.manager_id=M.doctor_id;
+
+-- 
+SELECT D.doctor_name,M.doctor_name AS Manager_name FROM Doctors D
+LEFT JOIN Doctors M ON
+D.manager_id=M.doctor_id;
+
+-- Display:Department Name,Number of Appointments Show the total appointments handled by each department.
+SELECT De.department_name,COUNT(A.appointment_id) FROM Departments De
+LEFT JOIN Doctors D ON 
+De.department_id=D.department_id
+LEFT JOIN Appointments A ON
+A.doctor_id=D.doctor_id
+GROUP BY De.department_name;
+
+-- Display:Department Name,Number of Appointments
+SELECT De.department_name,COUNT(A.appointment_id) FROM Departments De
+LEFT JOIN Doctors D ON 
+De.department_id=D.department_id
+LEFT JOIN Appointments A ON
+A.doctor_id=D.doctor_id
+GROUP BY De.department_name
+HAVING COUNT(A.appointment_id)<1;
+
+-- Display:Patient Name,Total Appointments,Include patients who have never had an appointment.
+SELECT P.patient_name,COUNT(A.appointment_id) FROM Patients P
+LEFT JOIN Appointments A ON
+P.patient_id=A.patient_id
+GROUP BY P.patient_name
+ORDER BY COUNT(A.appointment_id)DESC;
+
+-- Display:Doctor Name,Total Appointments,Total Consultation Revenue,Only count appointments with status = 'Completed
+SELECT
+    D.doctor_name,
+    COUNT(
+        CASE
+            WHEN A.status = 'Completed'
+            THEN A.appointment_id
+        END
+    ) AS total_appointments,
+    SUM(
+        CASE
+            WHEN A.status = 'Completed'
+            THEN A.consultation_fee
+            ELSE 0
+        END
+    ) AS total_revenue
+FROM Doctors D
+LEFT JOIN Appointments A
+    ON D.doctor_id = A.doctor_id
+GROUP BY D.doctor_name;
+
+-- Display:Doctor Name,Department Name,Number of Completed Appointments,Show only doctors who have handled more than 1 completed appointment.
+SELECT D.doctor_name,De.department_name,SUM(A.status='Completed') FROM Doctors D
+JOIN Departments De ON
+D.department_id=De.department_id
+JOIN Appointments A ON
+D.doctor_id=A.doctor_id
+GROUP BY D.doctor_name,De.department_name
+HAVING SUM(A.status='completed')>1;
+
+-- Display:Patient Name,Doctor Name,Department Name,Medicine Name,Medicine Cost
+SELECT P.patient_name,D.doctor_name,De.department_name,
+Pr.medicine_cost,Pr.medicine_name FROM Patients P
+JOIN Appointments A ON
+P.patient_id=A.patient_id 
+JOIN Doctors D ON 
+D.doctor_id=A.doctor_id
+JOIN Prescriptions Pr ON
+Pr.appointment_id=A.appointment_id
+JOIN Departments De ON
+D.department_id=De.department_id;
+
+-- Display:Department Name,Total Patients Treated,Total Revenue Generated
+SELECT De.department_name,COUNT(DISTINCT P.patient_id),
+SUM(CASE
+    WHEN A.status='Completed' THEN A.consultation_fee+Pr.medicine_cost ELSE 0 END)AS Revenue
+FROM Departments De
+LEFT JOIN Doctors D ON 
+De.department_id=D.department_id
+LEFT JOIN Appointments A ON
+A.doctor_id=D.doctor_id
+LEFT JOIN Patients P ON 
+P.patient_id=A.patient_id
+LEFT JOIN Prescriptions Pr ON
+Pr.appointment_id=A.appointment_id
+GROUP BY De.department_name
+ORDER BY Revenue DESC;
+-- CASE STATMENTS
+SELECT Patient_name,age,
+CASE 
+WHEN age < 18 THEN 'Child'
+WHEN age >= 18 AND age <= 40 THEN 'Adult'
+ELSE 'Senior' 
+END AS Age_Category
+FROM Patients;
+
+-- Display:doctor_name.salary.salary_grade
+SELECT doctor_name,salary,
+CASE
+WHEN salary >=110000 THEN 'A'
+WHEN salary >=90000 THEN 'B'
+ELSE 'C'
+END AS salary_grade
+FROM Doctors;
+
+-- Display:appointment_id,status,appointment_priority
+SELECT appointment_id,status,
+CASE 
+WHEN status='Pending' THEN 'High Priority' 
+WHEN status='completed' THEN 'Closed'
+ELSE 'Cancelled'
+END AS appointment_priority
+FROM Appointments;
+
+-- 
+SELECT patient_name,city,
+CASE 
+WHEN city IN ('Mumbai','Pune','Nashik') THEN 'Maharashtra'
+WHEN city='Delhi' THEN 'North India'
+ELSE 'Others'
+END AS Region
+FROM Patients;
+
+--
+SELECT
+CASE 
+		WHEN age < 18 THEN 'Child'
+		WHEN age BETWEEN 18 AND 40 THEN 'Adult'
+		ELSE 'Senior' 
+END 
+AS Age_Category,
+COUNT(*) AS Total
+FROM Patients
+GROUP BY 
+CASE
+        WHEN age < 18 THEN 'Child'
+        WHEN age BETWEEN 18 AND 40 THEN 'Adult'
+        ELSE 'Senior'
+END;
+-- UNION
+SELECT department_name FROM 
+Departments
+UNION 
+SELECT doctor_name FROM Doctors;
+
+-- 
+SELECT P.patient_name FROM Patients P
+WHERE EXISTS(
+  SELECT 1
+  FROM Appointments A
+  WHERE A.patient_id=P.patient_id);
+  --
+  SELECT P.patient_name FROM Patients P
+WHERE NOT EXISTS(
+  SELECT 1
+  FROM Appointments A
+  WHERE A.patient_id=P.patient_id);
+  --
+  SELECT P.patient_name,A.appointment_id FROM Patients P
+  LEFT JOIN Appointments A ON
+  A.patient_id=P.patient_id;
