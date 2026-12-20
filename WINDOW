@@ -1,0 +1,224 @@
+CREATE TABLE Customers
+(
+    customer_id INT PRIMARY KEY,
+    customer_name VARCHAR(100),
+    city VARCHAR(50),
+    email VARCHAR(100),
+    phone VARCHAR(15),
+    registration_date DATE
+);
+CREATE TABLE Products
+(
+    product_id INT PRIMARY KEY,
+    product_name VARCHAR(100),
+    category VARCHAR(50),
+    price DECIMAL(10,2),
+    stock_quantity INT
+);
+CREATE TABLE Orders
+(
+    order_id INT PRIMARY KEY,
+    customer_id INT,
+    order_date DATE,
+    order_status VARCHAR(20),
+    FOREIGN KEY (customer_id)
+    REFERENCES Customers(customer_id)
+);
+CREATE TABLE OrderDetails
+(
+    order_detail_id INT PRIMARY KEY,
+    order_id INT,
+    product_id INT,
+    quantity INT,
+    unit_price DECIMAL(10,2),
+    FOREIGN KEY (order_id)
+    REFERENCES Orders(order_id),
+    FOREIGN KEY (product_id)
+    REFERENCES Products(product_id)
+);
+CREATE TABLE Payments
+(
+    payment_id INT PRIMARY KEY,
+    order_id INT,
+    payment_date DATE,
+    payment_method VARCHAR(30),
+    payment_status VARCHAR(20),
+    amount DECIMAL(10,2),
+    FOREIGN KEY (order_id)
+    REFERENCES Orders(order_id)
+);
+INSERT INTO Customers VALUES
+(1,'Rahul Sharma','Mumbai','rahul@gmail.com','9876543210','2026-01-10'),
+(2,'Priya Verma','Delhi','priya@gmail.com','9876543211','2026-02-15'),
+(3,'Amit Patel','Pune','amit@gmail.com','9876543212','2026-03-12'),
+(4,'Sneha Rao','Bangalore','sneha@gmail.com','9876543213','2026-04-20'),
+(5,'Karan Singh','Chennai','karan@gmail.com','9876543214','2026-05-18');
+
+INSERT INTO Products VALUES
+(101,'Laptop','Electronics',60000,20),
+(102,'Mobile','Electronics',30000,50),
+(103,'Headphones','Accessories',2000,100),
+(104,'Keyboard','Accessories',1500,80),
+(105,'Office Chair','Furniture',7000,25),
+(106,'Desk','Furniture',12000,15);
+
+INSERT INTO Orders VALUES
+(1001,1,'2026-11-01','Completed'),
+(1002,2,'2026-11-03','Completed'),
+(1003,1,'2026-11-05','Pending'),
+(1004,3,'2026-11-06','Cancelled'),
+(1005,4,'2026-11-08','Completed'),
+(1006,5,'2026-11-09','Completed'),
+(1007,2,'2026-11-10','Pending'),
+(1008,3,'2026-11-12','Completed');
+
+INSERT INTO OrderDetails VALUES
+(1,1001,101,1,60000),
+(2,1001,103,2,2000),
+(3,1002,102,1,30000),
+(4,1003,104,2,1500),
+(5,1004,105,1,7000),
+(6,1005,106,1,12000),
+(7,1006,103,3,2000),
+(8,1007,102,2,30000),
+(9,1008,105,2,7000);
+
+INSERT INTO Payments VALUES
+(501,1001,'2026-11-01','Credit Card','Completed',64000),
+(502,1002,'2026-11-03','UPI','Completed',30000),
+(503,1003,'2026-11-05','Credit Card','Pending',3000),
+(504,1004,'2026-11-06','Net Banking','Refunded',7000),
+(505,1005,'2026-11-08','UPI','Completed',12000),
+(506,1006,'2026-11-09','Credit Card','Completed',6000),
+(507,1007,'2026-11-10','UPI','Pending',60000),
+(508,1008,'2026-11-12','Net Banking','Completed',14000);
+
+SELECT product_name,category,
+ROW_NUMBER()OVER(PARTITION BY category) AS Row_num
+FROM Products;
+--
+SELECT product_name,category,
+ROW_NUMBER()OVER() AS Row_num
+FROM Products;
+-- AGGREGATION FUNCTION
+SELECT payment_id,payment_method,
+SUM(amount)OVER(ORDER BY payment_date) AS Running_total
+FROM Payments;
+-- DENSE RANK
+SELECT product_name,category,
+DENSE_RANK()OVER(PARTITION BY category ORDER BY price) AS R
+FROM Products;
+-- rank
+SELECT product_name,category,
+RANK()OVER(ORDER BY price) AS R
+FROM Products;
+-- Question 1 - ROW_NUMBER()Display:product_id,product_name,price,Row number based on highest price first.
+SELECT product_id,product_name,price,
+ROW_NUMBER()OVER(ORDER BY price DESC) AS row_num FROM Products;
+-- 
+SELECT product_name,category,
+ROW_NUMBER()OVER(PARTITION BY category ORDER BY price DESC) AS Row_num
+FROM Products;
+--
+SELECT product_name,category,price,
+RANK()OVER(ORDER BY price DESC)AS rank_num FROM Products;
+
+--
+SELECT product_name,category,price,
+DENSE_RANK()OVER(ORDER BY price DESC)AS d_rank FROM Products;
+--
+WITH higestprice AS(
+SELECT product_name,price,category,
+RANK()OVER(PARTITION BY category ORDER BY price DESC) AS rank_num FROM Products)
+SELECT product_name,price,category FROM higestprice
+WHERE rank_num=1;
+
+--
+SELECT product_id,product_name,category,price,
+AVG(price) OVER() AS avg_price FROM Products;
+
+-- 
+SELECT o.order_id,o.customer_id,o.order_date,SUM(od.quantity*od.unit_price)
+OVER(PARTITION BY o.customer_id)FROM Orders o
+JOIN OrderDetails od ON 
+o.order_id=od.order_id;
+--
+WITH OrderAmount AS
+(
+    SELECT
+        O.order_id,
+        O.customer_id,
+        O.order_date,
+        SUM(OD.quantity * OD.unit_price) AS order_amount
+    FROM Orders O
+    JOIN OrderDetails OD
+        ON O.order_id = OD.order_id
+    GROUP BY
+        O.order_id,
+        O.customer_id,
+        O.order_date
+)
+SELECT
+    order_id,
+    customer_id,
+    order_date,
+    order_amount,
+    SUM(order_amount)
+        OVER(PARTITION BY customer_id) AS total_customer_sales
+FROM OrderAmount;
+
+--
+WITH pcamount as(
+SELECT o.customer_id,o.order_id,o.order_date,SUM(od.quantity*od.unit_price) AS current_order_price FROM Orders o
+JOIN OrderDetails od ON
+od.order_id=o.order_id
+GROUP BY 
+o.customer_id,
+o.order_id,
+o.order_date)
+SELECT customer_id,order_id,order_date,current_order_price,
+LAG(current_order_price)OVER(PARTITION BY customer_id ORDER BY order_date)AS prev_order_price FROM pcamount;
+--
+WITH pcamount as(
+SELECT o.customer_id,o.order_id,o.order_date,SUM(od.quantity*od.unit_price) AS current_order_price FROM Orders o
+JOIN OrderDetails od ON
+od.order_id=o.order_id
+GROUP BY 
+o.customer_id,
+o.order_id,
+o.order_date)
+SELECT customer_id,order_id,order_date,current_order_price,
+LEAD(current_order_price)OVER(PARTITION BY customer_id ORDER BY order_date)AS next_order_price FROM pcamount;
+--
+WITH CustomerSpending AS(
+SELECT
+C.customer_id,
+C.customer_name,
+SUM(OD.quantity * OD.unit_price) AS total_spending
+FROM Customers C
+JOIN Orders O
+ON C.customer_id = O.customer_id
+JOIN OrderDetails OD
+ON O.order_id = OD.order_id
+GROUP BY
+C.customer_id,C.customer_name
+)
+SELECT
+customer_name,
+total_spending,
+RANK() OVER(ORDER BY total_spending DESC) AS spending_rank,
+DENSE_RANK() OVER(ORDER BY total_spending DESC) AS spending_dense_rank,
+ROUND((total_spending * 100.0) /SUM(total_spending) OVER (),2) AS revenue_contribution_percent
+FROM CustomerSpending;
+
+-- views
+CREATE VIEW CustomerOrders AS
+SELECT
+    C.customer_name,
+    O.order_id,
+    O.order_date
+FROM Customers C
+JOIN Orders O
+    ON C.customer_id = O.customer_id;
+SELECT *
+FROM CustomerOrders;
