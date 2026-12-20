@@ -1,0 +1,271 @@
+CREATE TABLE Production_Batches (
+    batch_id INT PRIMARY KEY,
+    plant_name VARCHAR(50),
+    production_line VARCHAR(50),
+    product_category VARCHAR(50),
+    batch_date DATE,
+    planned_quantity INT,
+    actual_quantity INT,
+    defective_quantity INT,
+    production_cost DECIMAL(12,2),
+    batch_status VARCHAR(30),
+    supervisor_name VARCHAR(100)
+);
+CREATE TABLE Machine_Health (
+    machine_id INT PRIMARY KEY,
+    plant_name VARCHAR(50),
+    machine_type VARCHAR(50),
+    operating_hours INT,
+    temperature DECIMAL(6,2),
+    vibration_level DECIMAL(6,2),
+    pressure_level DECIMAL(6,2),
+    last_maintenance_date DATE,
+    machine_status VARCHAR(30),
+    technician_name VARCHAR(100)
+);
+CREATE TABLE Quality_Inspections (
+    inspection_id INT PRIMARY KEY,
+    batch_id INT,
+    plant_name VARCHAR(50),
+    product_category VARCHAR(50),
+    inspection_date DATE,
+    inspected_quantity INT,
+    rejected_quantity INT,
+    defect_type VARCHAR(100),
+    defect_severity VARCHAR(30),
+    inspection_result VARCHAR(30),
+    inspector_name VARCHAR(100)
+);
+CREATE TABLE Supplier_Deliveries (
+    delivery_id INT PRIMARY KEY,
+    supplier_name VARCHAR(100),
+    material_category VARCHAR(50),
+    plant_name VARCHAR(50),
+    order_date DATE,
+    expected_delivery_date DATE,
+    actual_delivery_date DATE,
+    ordered_quantity INT,
+    received_quantity INT,
+    material_quality VARCHAR(30),
+    supplier_rating DECIMAL(3,1),
+    delivery_status VARCHAR(30)
+);
+CREATE TABLE Energy_Consumption (
+    record_id INT PRIMARY KEY,
+    plant_name VARCHAR(50),
+    production_line VARCHAR(50),
+    energy_source VARCHAR(30),
+    consumption_date DATE,
+    energy_consumed_kwh DECIMAL(12,2),
+    production_output INT,
+    energy_cost DECIMAL(12,2),
+    carbon_emission_kg DECIMAL(12,2),
+    operating_shift VARCHAR(20)
+);
+
+INSERT INTO Production_Batches VALUES
+(1001, 'Mumbai Plant', 'Assembly-A', 'Automotive', '2025-08-01', 1000, 950, 25, 450000, 'Completed', 'Rajesh Kumar'),
+(1002, 'Pune Plant', 'Assembly-B', 'Electronics', '2025-08-02', 1500, 1200, 180, 620000, 'Completed', 'Priya Nair'),
+(1003, 'Chennai Plant', 'Packaging-A', 'Pharmaceutical', '2025-08-03', 2000, 1980, 10, 310000, 'Completed', 'Arun Das'),
+(1004, 'Mumbai Plant', 'Assembly-C', 'Automotive', '2025-08-04', 1200, 850, 120, 520000, 'Delayed', 'Rajesh Kumar'),
+(1005, 'Delhi Plant', 'Fabrication-A', 'Industrial Equipment', '2025-08-05', 800, 760, 15, 780000, 'Completed', 'Meena Shah'),
+(1006, 'Pune Plant', 'Assembly-B', 'Electronics', '2025-08-06', 1800, 1400, 250, 690000, 'Under Review', 'Priya Nair'),
+(1007, 'Chennai Plant', 'Packaging-B', 'Pharmaceutical', '2025-08-07', 2500, 2400, 35, 390000, 'Completed', 'Arun Das'),
+(1008, 'Delhi Plant', 'Fabrication-B', 'Industrial Equipment', '2025-08-08', 900, 600, 90, 850000, 'Delayed', 'Meena Shah'),
+(1009, 'Mumbai Plant', 'Assembly-A', 'Automotive', '2025-08-09', 1100, 1080, 5, 470000, 'Completed', 'Rajesh Kumar'),
+(1010, 'Pune Plant', 'Assembly-C', 'Electronics', '2025-08-10', 1600, 1550, 30, 640000, 'Completed', 'Priya Nair'),
+(1011, 'Chennai Plant', 'Packaging-A', 'Pharmaceutical', '2025-08-11', 2200, 1800, 160, 360000, 'Under Review', 'Arun Das'),
+(1012, 'Delhi Plant', 'Fabrication-A', 'Industrial Equipment', '2025-08-12', 1000, 950, 20, 920000, 'Completed', 'Meena Shah'),
+(1013, 'Mumbai Plant', 'Assembly-B', 'Automotive', '2025-08-13', 1300, 900, 200, 590000, 'Rejected', 'Rajesh Kumar'),
+(1014, 'Pune Plant', 'Assembly-A', 'Electronics', '2025-08-14', 1700, 1650, 12, 710000, 'Completed', 'Priya Nair'),
+(1015, 'Chennai Plant', 'Packaging-B', 'Pharmaceutical', '2025-08-15', 2600, 2100, 300, 420000, 'Delayed', 'Arun Das');
+
+INSERT INTO Machine_Health VALUES
+(201, 'Mumbai Plant', 'CNC Machine', 8500, 92.5, 8.2, 110.5, '2025-05-10', 'Critical', 'Vikram'),
+(202, 'Pune Plant', 'Conveyor System', 4200, 65.0, 2.1, 95.0, '2025-07-15', 'Normal', 'Sneha'),
+(203, 'Chennai Plant', 'Packaging Machine', 7200, 88.0, 6.5, 105.0, '2025-04-20', 'Warning', 'Karthik'),
+(204, 'Delhi Plant', 'Hydraulic Press', 9100, 105.5, 9.1, 150.0, '2025-03-05', 'Critical', 'Amit'),
+(205, 'Mumbai Plant', 'Robotic Arm', 5300, 72.0, 3.0, 100.0, '2025-08-01', 'Normal', 'Vikram'),
+(206, 'Pune Plant', 'CNC Machine', 8000, 95.0, 7.8, 125.0, '2025-02-15', 'Warning', 'Sneha'),
+(207, 'Chennai Plant', 'Conveyor System', 3500, 58.0, 1.5, 90.0, '2025-07-20', 'Normal', 'Karthik'),
+(208, 'Delhi Plant', 'Packaging Machine', 7600, 98.5, 8.8, 140.0, '2025-01-10', 'Critical', 'Amit'),
+(209, 'Mumbai Plant', 'Hydraulic Press', 6800, 85.0, 5.5, 115.0, '2025-06-25', 'Warning', 'Vikram'),
+(210, 'Pune Plant', 'Robotic Arm', 2900, 60.0, 2.0, 98.0, '2025-08-10', 'Normal', 'Sneha'),
+(211, 'Chennai Plant', 'CNC Machine', 9500, 110.0, 10.2, 155.0, '2024-12-15', 'Critical', 'Karthik'),
+(212, 'Delhi Plant', 'Conveyor System', 4800, 70.0, 3.5, 102.0, NULL, 'Maintenance Due', 'Amit'),
+(213, 'Mumbai Plant', 'Packaging Machine', 6000, 78.0, 4.2, 108.0, '2025-07-05', 'Normal', 'Vikram'),
+(214, 'Pune Plant', 'Hydraulic Press', 8700, 102.0, 8.9, 145.0, '2025-01-25', 'Critical', 'Sneha'),
+(215, 'Chennai Plant', 'Robotic Arm', 5100, 74.0, 3.8, 105.0, NULL, 'Warning', 'Karthik');
+
+INSERT INTO Quality_Inspections VALUES
+(301, 1001, 'Mumbai Plant', 'Automotive', '2025-08-01', 950, 25, 'Surface Scratch', 'Low', 'Passed', 'Anjali'),
+(302, 1002, 'Pune Plant', 'Electronics', '2025-08-02', 1200, 180, 'Circuit Failure', 'High', 'Rejected', 'Rohit'),
+(303, 1003, 'Chennai Plant', 'Pharmaceutical', '2025-08-03', 1980, 10, 'Packaging Defect', 'Low', 'Passed', 'Divya'),
+(304, 1004, 'Mumbai Plant', 'Automotive', '2025-08-04', 850, 120, 'Welding Defect', 'Critical', 'Rejected', 'Anjali'),
+(305, 1005, 'Delhi Plant', 'Industrial Equipment', '2025-08-05', 760, 15, 'Dimensional Error', 'Low', 'Passed', 'Manoj'),
+(306, 1006, 'Pune Plant', 'Electronics', '2025-08-06', 1400, 250, 'Component Failure', 'Critical', 'Rejected', 'Rohit'),
+(307, 1007, 'Chennai Plant', 'Pharmaceutical', '2025-08-07', 2400, 35, 'Seal Defect', 'Medium', 'Passed', 'Divya'),
+(308, 1008, 'Delhi Plant', 'Industrial Equipment', '2025-08-08', 600, 90, 'Structural Crack', 'High', 'Under Review', 'Manoj'),
+(309, 1009, 'Mumbai Plant', 'Automotive', '2025-08-09', 1080, 5, 'Surface Scratch', 'Low', 'Passed', 'Anjali'),
+(310, 1010, 'Pune Plant', 'Electronics', '2025-08-10', 1550, 30, 'Soldering Issue', 'Medium', 'Passed', 'Rohit'),
+(311, 1011, 'Chennai Plant', 'Pharmaceutical', '2025-08-11', 1800, 160, 'Contamination', 'Critical', 'Rejected', 'Divya'),
+(312, 1012, 'Delhi Plant', 'Industrial Equipment', '2025-08-12', 950, 20, 'Dimensional Error', 'Low', 'Passed', 'Manoj'),
+(313, 1013, 'Mumbai Plant', 'Automotive', '2025-08-13', 900, 200, 'Welding Defect', 'Critical', 'Rejected', 'Anjali'),
+(314, 1014, 'Pune Plant', 'Electronics', '2025-08-14', 1650, 12, 'Circuit Failure', 'Low', 'Passed', 'Rohit'),
+(315, 1015, 'Chennai Plant', 'Pharmaceutical', '2025-08-15', 2100, 300, 'Contamination', 'Critical', 'Rejected', 'Divya');
+
+INSERT INTO Supplier_Deliveries VALUES
+(401, 'ABC Components', 'Electronic Parts', 'Pune Plant', '2025-07-01', '2025-07-05', '2025-07-05', 5000, 5000, 'Approved', 4.5, 'On Time'),
+(402, 'Global Metals', 'Steel', 'Mumbai Plant', '2025-07-02', '2025-07-06', '2025-07-12', 3000, 2800, 'Rejected', 2.1, 'Delayed'),
+(403, 'MediSupply Co', 'Pharmaceutical Material', 'Chennai Plant', '2025-07-03', '2025-07-08', '2025-07-08', 8000, 8000, 'Approved', 4.8, 'On Time'),
+(404, 'Prime Industrial', 'Machine Parts', 'Delhi Plant', '2025-07-04', '2025-07-09', '2025-07-18', 1500, 1200, 'Under Review', 2.8, 'Delayed'),
+(405, 'ABC Components', 'Electronic Parts', 'Pune Plant', '2025-07-10', '2025-07-15', '2025-07-14', 4500, 4500, 'Approved', 4.6, 'Early'),
+(406, 'Global Metals', 'Steel', 'Mumbai Plant', '2025-07-11', '2025-07-16', '2025-07-20', 3500, 3000, 'Rejected', 1.9, 'Delayed'),
+(407, 'MediSupply Co', 'Pharmaceutical Material', 'Chennai Plant', '2025-07-12', '2025-07-17', '2025-07-17', 7000, 6800, 'Approved', 4.2, 'On Time'),
+(408, 'Prime Industrial', 'Machine Parts', 'Delhi Plant', '2025-07-13', '2025-07-18', NULL, 2000, 0, 'Pending', 2.5, 'Pending'),
+(409, 'TechSource Ltd', 'Electronic Parts', 'Mumbai Plant', '2025-07-14', '2025-07-19', '2025-07-25', 6000, 5200, 'Under Review', 3.1, 'Delayed'),
+(410, 'Global Metals', 'Steel', 'Pune Plant', '2025-07-15', '2025-07-20', '2025-07-19', 4000, 4000, 'Approved', 4.0, 'Early'),
+(411, 'MediSupply Co', 'Pharmaceutical Material', 'Chennai Plant', '2025-07-16', '2025-07-21', '2025-07-29', 9000, 7500, 'Rejected', 2.3, 'Delayed'),
+(412, 'TechSource Ltd', 'Electronic Parts', 'Delhi Plant', '2025-07-17', '2025-07-22', NULL, 2500, 0, 'Pending', 3.0, 'Pending');
+
+INSERT INTO Energy_Consumption VALUES
+(501, 'Mumbai Plant', 'Assembly-A', 'Electricity', '2025-08-01', 12500, 950, 112500, 5200, 'Day'),
+(502, 'Pune Plant', 'Assembly-B', 'Electricity', '2025-08-02', 18500, 1200, 166500, 7800, 'Night'),
+(503, 'Chennai Plant', 'Packaging-A', 'Solar', '2025-08-03', 6500, 1980, 39000, 1200, 'Day'),
+(504, 'Mumbai Plant', 'Assembly-C', 'Diesel', '2025-08-04', 22000, 850, 242000, 11500, 'Night'),
+(505, 'Delhi Plant', 'Fabrication-A', 'Electricity', '2025-08-05', 16000, 760, 144000, 7200, 'Day'),
+(506, 'Pune Plant', 'Assembly-B', 'Diesel', '2025-08-06', 25000, 1400, 275000, 13500, 'Night'),
+(507, 'Chennai Plant', 'Packaging-B', 'Solar', '2025-08-07', 7000, 2400, 42000, 1350, 'Day'),
+(508, 'Delhi Plant', 'Fabrication-B', 'Electricity', '2025-08-08', 28000, 600, 252000, 12800, 'Night'),
+(509, 'Mumbai Plant', 'Assembly-A', 'Electricity', '2025-08-09', 11000, 1080, 99000, 4600, 'Day'),
+(510, 'Pune Plant', 'Assembly-C', 'Electricity', '2025-08-10', 14500, 1550, 130500, 6100, 'Night'),
+(511, 'Chennai Plant', 'Packaging-A', 'Diesel', '2025-08-11', 21000, 1800, 231000, 10200, 'Night'),
+(512, 'Delhi Plant', 'Fabrication-A', 'Solar', '2025-08-12', 8000, 950, 48000, 1500, 'Day'),
+(513, 'Mumbai Plant', 'Assembly-B', 'Diesel', '2025-08-13', 24000, 900, 264000, 12200, 'Night'),
+(514, 'Pune Plant', 'Assembly-A', 'Solar', '2025-08-14', 7500, 1650, 45000, 1400, 'Day'),
+(515, 'Chennai Plant', 'Packaging-B', 'Electricity', '2025-08-15', 17000, 2100, 153000, 7500, 'Night');
+
+-- 1. Production Loss Investigation: Identify batches where planned quantity is at least 1,000, actual production is below 80% of planned production, defective quantity exceeds 100, and status is Delayed or Under Review. Exclude Chennai Plant.
+SELECT *
+FROM Production_Batches
+WHERE planned_quantity >= 1000
+  AND actual_quantity < (planned_quantity * 0.80)
+  AND defective_quantity > 100
+  AND batch_status IN ('Delayed', 'Under Review')
+  AND plant_name <> 'Chennai Plant';
+  
+  -- 2
+  SELECT *
+FROM Machine_Health
+WHERE (temperature > 90 OR vibration_level > 8.0)
+  AND operating_hours > 7000
+  AND machine_status <> 'Normal'
+  AND plant_name IN ('Mumbai Plant', 'Pune Plant', 'Delhi Plant');
+  
+ -- 3Production Cost Risk: Identify batches with production costs between ₹500,000 and ₹900,000, actual quantity below planned quantity, and defective quantity above 50. Exclude Pharmaceutical products and supervisors whose names start with A.
+ 
+ SELECT *
+FROM Production_Batches
+WHERE production_cost BETWEEN 500000 AND 900000
+AND actual_quantity < planned_quantity
+AND defective_quantity < 50
+AND product_category <> 'Pharmaceutical'
+AND supervisor_name LIKE 'A%';
+
+-- 4.Machine Maintenance Compliance: Find machines with operating hours above 6,000 and either a missing maintenance date or a maintenance date before 1 June 2025. Exclude Normal machines and Chennai Plant
+
+SELECT *
+FROM Machine_Health
+WHERE operating_hours > 6000
+  AND (
+        last_maintenance_date > '2025-07-01'
+        OR last_maintenance_date IS NULL
+      )
+  AND machine_status <> 'Normal'
+  AND plant_name <> 'Chennai Plant';
+  
+  -- 5 5. High-Risk Product Quality: Retrieve inspections with severity High or Critical, rejected quantity above 50, and result Rejected or Under Review. Exclude defect types containing Scratch
+  SELECT * FROM Quality_Inspections 
+  WHERE (defect_severity='High' OR defect_severity='Critical') AND
+  rejected_quantity > 50 AND
+  (inspection_result='Rejected' OR inspection_result='Under Review')AND
+  defect_type NOT LIKE '%Scratch%';
+  
+  --  6. Supplier Risk Assessment: Identify deliveries where supplier rating is below 3.5 OR material quality is Rejected, received quantity is below ordered quantity, and the plant is Mumbai, Pune or Delhi. Exclude MediSupply Co
+  SELECT * FROM Supplier_Deliveries
+  WHERE (supplier_rating < 3.5 OR material_quality='Rejected')
+  AND received_quantity<ordered_quantity AND
+  plant_name IN ('Mumbai Plant','Pune Plant','Delhi Plant')AND
+  supplier_name<>'MediSupply Co';
+
+-- 7.Delayed Material Procurement: Find deliveries where actual delivery date is NULL OR delivery status is Delayed, and ordered quantity is at least 2,000. Exclude deliveries with Approved material quality.
+SELECT *
+FROM Supplier_Deliveries
+WHERE delivery_status IN ('Delayed', 'Pending')
+  AND ordered_quantity < 2000
+  AND material_quality <> 'Approved';
+  
+  -- 8 Energy Cost Optimisation: Identify energy records where consumption exceeds 15,000 kWh AND energy cost exceeds ₹150,000, OR carbon emissions exceed 10,000 kg. Exclude Solar energy and include Night shift only.
+  SELECT *
+FROM Energy_Consumption
+WHERE energy_consumed_kwh > 15000
+  AND production_output < 1000
+  AND energy_source <> 'Solar'
+  AND operating_shift = 'Night';
+  
+  -- 9
+  SELECT *
+FROM Production_Batches
+WHERE defective_quantity > 100
+  AND batch_status IN ('Delayed', 'Rejected')
+  AND production_cost BETWEEN 400000 AND 800000
+  AND plant_name <> 'Delhi Plant';
+  
+  -- 10
+  SELECT *
+FROM Machine_Health
+WHERE machine_status IN ('Critical', 'Warning')
+  AND operating_hours > 5000
+  AND (temperature > 85 OR vibration_level > 5)
+  AND technician_name LIKE 'V%';
+  
+  -- 11
+  SELECT *
+FROM Quality_Inspections
+WHERE defect_severity = 'Critical'
+  AND rejected_quantity > 100
+  AND inspection_result = 'Rejected'
+  AND inspector_name NOT LIKE 'A%';
+  
+  -- 12
+  SELECT *
+FROM Supplier_Deliveries
+WHERE delivery_status = 'Delayed'
+  AND supplier_rating < 3
+  AND received_quantity < ordered_quantity
+  AND material_quality <> 'Approved';
+  
+  -- 13
+  SELECT *
+FROM Energy_Consumption
+WHERE energy_cost > 100000
+  AND carbon_emission_kg > 5000
+  AND energy_source IN ('Electricity', 'Diesel')
+  AND plant_name <> 'Chennai Plant';
+  
+  -- 14
+  SELECT *
+FROM Production_Batches
+WHERE actual_quantity < planned_quantity
+  AND defective_quantity > 50
+  AND batch_status <> 'Completed'
+  AND supervisor_name LIKE '%Kumar';
+  
+  -- 15
+  SELECT *
+FROM Machine_Health
+WHERE last_maintenance_date IS NULL
+   OR (
+        operating_hours > 8000
+        AND machine_status <> 'Normal'
+      );
